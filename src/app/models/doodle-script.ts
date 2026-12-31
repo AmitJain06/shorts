@@ -528,13 +528,14 @@ function synthesizeAction(
     // Head counter-stabilizes horizon with phase-lagged nod
     out.joints.headTilt = (-(isRun ? 4.0 : 1.6) + 1.5 * Math.sin(2 * (phi - 1.15))) * amp;
 
-    // Counter-phased arm swing + forward-only elbow flexion with 0.35 rad follow-through lag
-    const armAmp = isRun ? 30 : 19;
-    out.joints.armL = armAmp * Math.sin(phi) * amp;
-    out.joints.armR = -armAmp * Math.sin(phi) * amp;
+    // Counter-phased arm swing centered across the collar-apex A-slope (±14 deg bias)
+    const armAmp = isRun ? 28 : 20;
+    const armBias = isRun ? 16 : 13;
+    out.joints.armL = (-armBias + armAmp * Math.sin(phi)) * amp;
+    out.joints.armR = (armBias - armAmp * Math.sin(phi)) * amp;
 
-    const baseElbow = isRun ? -38 : -9;
-    const flexElbow = isRun ? -24 : -16;
+    const baseElbow = isRun ? -36 : -10;
+    const flexElbow = isRun ? -22 : -15;
     out.joints.elbowL = (baseElbow + flexElbow * 0.5 * (1 - Math.sin(phi - 0.35))) * amp;
     out.joints.elbowR = (baseElbow + flexElbow * 0.5 * (1 + Math.sin(phi - 0.35))) * amp;
 
@@ -549,12 +550,12 @@ function synthesizeAction(
     const breath = Math.sin(timeSec * 1.8);
     out.joints.torsoLean = -2 * intensity;
     out.joints.headTilt = (-4 + 2.2 * Math.sin(w * 0.5)) * intensity;
-    // Raise right arm cleanly and oscillate forearm + phase-lagged wrist
-    out.joints.armR = (-122 + 8 * Math.sin(w)) * intensity;
-    out.joints.elbowR = (-24 + 18 * Math.sin(w - 0.45)) * intensity;
-    out.joints.wristR = (14 * Math.sin(w - 0.95)) * intensity;
-    out.joints.armL = 4 * intensity;
-    out.joints.elbowL = -8 * intensity;
+    // Raise right arm cleanly from collar apex and oscillate forearm + phase-lagged wrist
+    out.joints.armR = (-106 + 7 * Math.sin(w)) * intensity;
+    out.joints.elbowR = (-18 + 16 * Math.sin(w - 0.45)) * intensity;
+    out.joints.wristR = (13 * Math.sin(w - 0.95)) * intensity;
+    out.joints.armL = 2 * intensity;
+    out.joints.elbowL = -6 * intensity;
     out.bodyY = -1.0 * breath * intensity;
     return out;
   }
@@ -626,10 +627,10 @@ function synthesizeAction(
     out.squash = (0.04 * c - 0.015) * intensity;
     out.joints.torsoLean = -3 * c * intensity;
     out.joints.headTilt = -5 * c * intensity;
-    out.joints.armL = (128 + 14 * c) * intensity;
-    out.joints.armR = (-128 - 14 * c) * intensity;
-    out.joints.elbowL = -16 * intensity;
-    out.joints.elbowR = 16 * intensity;
+    out.joints.armL = (106 + 12 * c) * intensity;
+    out.joints.armR = (-106 - 12 * c) * intensity;
+    out.joints.elbowL = 12 * intensity;
+    out.joints.elbowR = -12 * intensity;
     return out;
   }
 

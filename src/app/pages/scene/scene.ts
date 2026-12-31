@@ -172,13 +172,13 @@ export class ScenePageComponent implements OnDestroy {
 
   // Character style (global across scene)
   protected readonly style = signal<CharacterStyleState>({
-    emblem: 'heart',
+    emblem: 'none',
     strokeScale: 1.0,
     colorBase: '#fdfbf7',
     colorShade: '#f3c9a6',
     colorBlush: '#f5b89a',
     colorEmblem: '#e06558',
-    strokeColor: '#1e1e1e',
+    strokeColor: '#262626',
   });
 
   // Keyframes
@@ -804,7 +804,7 @@ export class ScenePageComponent implements OnDestroy {
         background: 'stage',
       },
       character: {
-        emblem: 'heart',
+        emblem: 'none',
         strokeScale: 1,
       },
       scenes: [

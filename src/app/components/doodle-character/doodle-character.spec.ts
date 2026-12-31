@@ -51,20 +51,21 @@ describe('DoodleCharacterComponent', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('#spine-pivot')?.getAttribute('transform')).toBe('rotate(6 200 306)');
-    expect(el.querySelector('#head-pivot')?.getAttribute('transform')).toBe('rotate(-4 200 206)');
-    expect(el.querySelector('#arm-left-pivot')?.getAttribute('transform')).toBe('rotate(-15 162 218)');
-    expect(el.querySelector('#arm-left-elbow-pivot')?.getAttribute('transform')).toBe('rotate(-25 148 258)');
-    expect(el.querySelector('#arm-left-wrist-pivot')?.getAttribute('transform')).toBe('rotate(10 152 294)');
-    expect(el.querySelector('#arm-right-pivot')?.getAttribute('transform')).toBe('rotate(-20 238 218)');
-    expect(el.querySelector('#arm-right-elbow-pivot')?.getAttribute('transform')).toBe('rotate(-18 252 258)');
-    expect(el.querySelector('#arm-right-wrist-pivot')?.getAttribute('transform')).toBe('rotate(-12 248 294)');
-    expect(el.querySelector('#leg-left-pivot')?.getAttribute('transform')).toBe('rotate(-12 176 310)');
-    expect(el.querySelector('#leg-left-knee-pivot')?.getAttribute('transform')).toBe('rotate(18 176 356)');
-    expect(el.querySelector('#leg-left-ankle-pivot')?.getAttribute('transform')).toBe('rotate(-8 176 400)');
-    expect(el.querySelector('#leg-right-pivot')?.getAttribute('transform')).toBe('rotate(12 224 310)');
-    expect(el.querySelector('#leg-right-knee-pivot')?.getAttribute('transform')).toBe('rotate(14 224 356)');
-    expect(el.querySelector('#leg-right-ankle-pivot')?.getAttribute('transform')).toBe('rotate(6 224 400)');
+    expect(el.querySelector('#spine-pivot')?.getAttribute('transform')).toBe('rotate(6 200 294)');
+    expect(el.querySelector('#head-pivot')?.getAttribute('transform')).toBe('rotate(-4 200 199)');
+    expect(el.querySelector('#arm-left-pivot')?.getAttribute('transform')).toBe('rotate(-15 198 206)');
+    expect(el.querySelector('#arm-left-elbow-pivot')?.getAttribute('transform')).toBe('rotate(-25 176 248)');
+    expect(el.querySelector('#arm-left-wrist-pivot')?.getAttribute('transform')).toBe('rotate(10 164 284)');
+    expect(el.querySelector('#arm-right-pivot')?.getAttribute('transform')).toBe('rotate(-20 202 206)');
+    expect(el.querySelector('#arm-right-elbow-pivot')?.getAttribute('transform')).toBe('rotate(-18 224 248)');
+    expect(el.querySelector('#arm-right-wrist-pivot')?.getAttribute('transform')).toBe('rotate(-12 236 284)');
+    expect(el.querySelector('#leg-left-pivot')?.getAttribute('transform')).toBe('rotate(-12 185 294)');
+    expect(el.querySelector('#leg-left-knee-pivot')?.getAttribute('transform')).toBe('rotate(18 183 350)');
+    expect(el.querySelector('#leg-left-ankle-pivot')?.getAttribute('transform')).toBe('rotate(-8 183 402)');
+    expect(el.querySelector('#leg-right-pivot')?.getAttribute('transform')).toBe('rotate(12 215 294)');
+    expect(el.querySelector('#leg-right-knee-pivot')?.getAttribute('transform')).toBe('rotate(14 217 350)');
+    expect(el.querySelector('#leg-right-ankle-pivot')?.getAttribute('transform')).toBe('rotate(6 217 402)');
+    expect(el.querySelector('#hair-tufts')).toBeTruthy();
     expect(
       el.querySelectorAll(
         '#arm-left-anim circle, #arm-right-anim circle, #leg-left-anim circle, #leg-right-anim circle',

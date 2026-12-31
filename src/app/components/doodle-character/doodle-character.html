@@ -49,40 +49,34 @@
     >
       <g id="character-root">
         <g id="body-kinematics" [attr.transform]="bodyKinematicsTransform()">
-          <!-- LEGS (Symmetric grounded neutral stance at 0 deg) -->
+          <!-- LEGS (Attached cleanly at bottom corners of A-line torso: 185,294 & 215,294) -->
           <g id="leg-left-anim">
             <g id="leg-left-pivot" [attr.transform]="legLTransform()">
               <path
-                d="M 176 310 Q 174 333 176 356"
+                d="M 185 294 Q 183 322 183 350"
                 fill="none"
                 [attr.stroke]="effectiveStrokeColor()"
-                [attr.stroke-width]="sw(3.6)"
+                [attr.stroke-width]="sw(3.1)"
                 stroke-linecap="round"
               />
               <g id="leg-left-knee-anim">
                 <g id="leg-left-knee-pivot" [attr.transform]="kneeLTransform()">
                   <path
-                    d="M 176 356 Q 177 378 176 400"
+                    d="M 183 350 Q 184 376 183 402"
                     fill="none"
                     [attr.stroke]="effectiveStrokeColor()"
-                    [attr.stroke-width]="sw(3.6)"
+                    [attr.stroke-width]="sw(3.1)"
                     stroke-linecap="round"
                   />
                   <g id="leg-left-ankle-pivot" [attr.transform]="ankleLTransform()">
-                    <g id="foot-left" transform="translate(176, 400)">
-                      <ellipse
-                        cx="4"
-                        cy="2"
-                        rx="14.5"
-                        ry="5.8"
+                    <g id="foot-left" transform="translate(183, 402)">
+                      <path
+                        d="M -1.5 0 C -1.5 3.4 2.0 4.4 15.2 3.4 C 17.8 3.1 17.8 0.2 14.4 -0.6 C 8.6 -1.2 2.4 -0.8 -1.5 0 Z"
                         [attr.fill]="effectiveColorBase()"
                         [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.2)"
-                      />
-                      <path
-                        d="M -8 1.5 A 11 4 0 0 1 13 0.5 A 11 4.5 0 0 1 -8 1.5 Z"
-                        [attr.fill]="effectiveColorShade()"
-                        opacity="0.62"
+                        [attr.stroke-width]="sw(2.9)"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
                       />
                     </g>
                   </g>
@@ -94,36 +88,30 @@
           <g id="leg-right-anim">
             <g id="leg-right-pivot" [attr.transform]="legRTransform()">
               <path
-                d="M 224 310 Q 226 333 224 356"
+                d="M 215 294 Q 217 322 217 350"
                 fill="none"
                 [attr.stroke]="effectiveStrokeColor()"
-                [attr.stroke-width]="sw(3.6)"
+                [attr.stroke-width]="sw(3.1)"
                 stroke-linecap="round"
               />
               <g id="leg-right-knee-anim">
                 <g id="leg-right-knee-pivot" [attr.transform]="kneeRTransform()">
                   <path
-                    d="M 224 356 Q 225 378 224 400"
+                    d="M 217 350 Q 218 376 217 402"
                     fill="none"
                     [attr.stroke]="effectiveStrokeColor()"
-                    [attr.stroke-width]="sw(3.6)"
+                    [attr.stroke-width]="sw(3.1)"
                     stroke-linecap="round"
                   />
                   <g id="leg-right-ankle-pivot" [attr.transform]="ankleRTransform()">
-                    <g id="foot-right" transform="translate(224, 400)">
-                      <ellipse
-                        cx="5"
-                        cy="2"
-                        rx="14.5"
-                        ry="5.8"
+                    <g id="foot-right" transform="translate(217, 402)">
+                      <path
+                        d="M -1.5 0 C -1.5 3.4 2.0 4.4 15.2 3.4 C 17.8 3.1 17.8 0.2 14.4 -0.6 C 8.6 -1.2 2.4 -0.8 -1.5 0 Z"
                         [attr.fill]="effectiveColorBase()"
                         [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.2)"
-                      />
-                      <path
-                        d="M -7 1.5 A 11 4 0 0 1 14 0.5 A 11 4.5 0 0 1 -7 1.5 Z"
-                        [attr.fill]="effectiveColorShade()"
-                        opacity="0.62"
+                        [attr.stroke-width]="sw(2.9)"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
                       />
                     </g>
                   </g>
@@ -132,31 +120,35 @@
             </g>
           </g>
 
-          <!-- HIERARCHICAL UPPER BODY (Spine -> Back Arm, Torso, Head, Front Arm) -->
+          <!-- HIERARCHICAL UPPER BODY (Spine pivot at waist 200, 294) -->
           <g id="spine-pivot" [attr.transform]="spineTransform()">
-            <!-- LEFT (BACK) ARM -->
+            <!-- LEFT (BACK) ARM (Originates cleanly from collar apex 198, 206) -->
             <g id="arm-left-anim">
               <g id="arm-left-pivot" [attr.transform]="armLTransform()">
                 <path
-                  d="M 162 218 Q 152 238 148 258"
+                  d="M 198 206 Q 185 226 176 248"
                   fill="none"
                   [attr.stroke]="effectiveStrokeColor()"
-                  [attr.stroke-width]="sw(3.5)"
+                  [attr.stroke-width]="sw(3.0)"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                 />
                 <g id="arm-left-elbow-anim">
                   <g id="arm-left-elbow-pivot" [attr.transform]="elbowLTransform()">
                     <path
-                      d="M 148 258 Q 148 276 152 294"
+                      d="M 176 248 Q 169 266 164 284"
                       fill="none"
                       [attr.stroke]="effectiveStrokeColor()"
-                      [attr.stroke-width]="sw(3.5)"
+                      [attr.stroke-width]="sw(3.0)"
                       stroke-linecap="round"
                       stroke-linejoin="round"
                     />
                     <g id="arm-left-wrist-pivot" [attr.transform]="wristLTransform()">
-                      <g id="hand-left" [attr.transform]="handLInnerTransform()" [attr.data-hand-pose]="effectiveHandL()">
+                      <g
+                        id="hand-left"
+                        [attr.transform]="handLInnerTransform()"
+                        [attr.data-hand-pose]="effectiveHandL()"
+                      >
                         <ng-container
                           [ngTemplateOutlet]="handArtwork"
                           [ngTemplateOutletContext]="{ pose: effectiveHandL() }"
@@ -168,55 +160,46 @@
               </g>
             </g>
 
-            <!-- TORSO -->
+            <!-- SLENDER A-LINE DOODLE TORSO & NECK -->
             <g id="torso-group">
+              <!-- Shorter, natural neck stem connecting collar apex (200, 205) into head base (200.6, 194.5) -->
               <path
-                d="M 164 206 C 154 248 145 282 151 302 C 159 319 241 321 250 302 C 257 282 246 244 235 206 Z"
-                [attr.fill]="effectiveColorBase()"
-              />
-              <path
-                d="M 164 206 C 154 248 145 282 151 302 C 157 314 176 317 174 300 C 171 278 178 242 184 206 Z"
-                [attr.fill]="effectiveColorShade()"
-                opacity="0.58"
-              />
-              <path
-                d="M 164 208 C 154 248 145 282 151 302 C 158 318 228 320 246 305 C 258 292 248 246 235 208"
+                d="M 200 205 Q 200.3 199 200.6 192"
                 fill="none"
                 [attr.stroke]="effectiveStrokeColor()"
-                [attr.stroke-width]="sw(3.6)"
+                [attr.stroke-width]="sw(3.0)"
                 stroke-linecap="round"
               />
 
-              <!-- Chest Emblem -->
-              <g id="emblem-container" transform="translate(210, 248)">
+              <!-- Tapered A-line tunic torso matching reference proportions -->
+              <path
+                d="M 200 205 Q 190 250 180 294 Q 200 296.5 220 294 Q 210 250 200 205 Z"
+                [attr.fill]="effectiveColorBase()"
+              />
+              <!-- Subtle hand-drawn left shade accent along A-line tunic -->
+              <path
+                d="M 200 207 Q 190 250 181 293.5 L 190 294.5 Q 195 252 200 207 Z"
+                [attr.fill]="effectiveColorShade()"
+                opacity="0.38"
+              />
+              <path
+                d="M 200 205 Q 190 250 180 294 Q 200 296.5 220 294 Q 210 250 200 205 Z"
+                fill="none"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(3.1)"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+
+              <!-- Chest Emblem (proportioned cleanly inside the A-line tunic) -->
+              <g id="emblem-container" transform="translate(201, 265) scale(0.58)">
                 @switch (effectiveEmblem()) {
                   @case ('heart') {
-                    <path
-                      d="M 0 14 L 1 -18"
-                      fill="none"
-                      [attr.stroke]="effectiveStrokeColor()"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                    />
-                    <path
-                      d="M 1 -8 Q -8 -16 -3 -20 Q 1 -17 1 -8 Z"
-                      fill="#92b56e"
-                      [attr.stroke]="effectiveStrokeColor()"
-                      stroke-width="1.6"
-                      stroke-linejoin="round"
-                    />
-                    <path
-                      d="M 1 -5 Q 11 -13 13 -7 Q 9 -2 1 -5 Z"
-                      fill="#92b56e"
-                      [attr.stroke]="effectiveStrokeColor()"
-                      stroke-width="1.6"
-                      stroke-linejoin="round"
-                    />
                     <path
                       d="M 0 10 C -11 2 -11 -9 -4 -9 C -1 -9 0 -6 0 -4 C 0 -6 1 -9 4 -9 C 11 -9 11 2 0 10 Z"
                       [attr.fill]="effectiveColorEmblem()"
                       [attr.stroke]="effectiveStrokeColor()"
-                      stroke-width="2"
+                      stroke-width="2.4"
                       stroke-linejoin="round"
                     />
                   }
@@ -225,24 +208,24 @@
                       points="0,-13 4,-4 13,-3 6,3 8,12 0,7 -8,12 -6,3 -13,-3 -4,-4"
                       [attr.fill]="effectiveColorEmblem()"
                       [attr.stroke]="effectiveStrokeColor()"
-                      stroke-width="2"
+                      stroke-width="2.4"
                       stroke-linejoin="round"
                     />
                   }
                   @case ('flower') {
-                    <circle cx="0" cy="-8" r="5" [attr.fill]="effectiveColorEmblem()" [attr.stroke]="effectiveStrokeColor()" stroke-width="1.8" />
-                    <circle cx="8" cy="-2" r="5" [attr.fill]="effectiveColorEmblem()" [attr.stroke]="effectiveStrokeColor()" stroke-width="1.8" />
-                    <circle cx="5" cy="7" r="5" [attr.fill]="effectiveColorEmblem()" [attr.stroke]="effectiveStrokeColor()" stroke-width="1.8" />
-                    <circle cx="-5" cy="7" r="5" [attr.fill]="effectiveColorEmblem()" [attr.stroke]="effectiveStrokeColor()" stroke-width="1.8" />
-                    <circle cx="-8" cy="-2" r="5" [attr.fill]="effectiveColorEmblem()" [attr.stroke]="effectiveStrokeColor()" stroke-width="1.8" />
-                    <circle cx="0" cy="0" r="4.2" fill="#facc15" [attr.stroke]="effectiveStrokeColor()" stroke-width="1.8" />
+                    <circle cx="0" cy="-8" r="5" [attr.fill]="effectiveColorEmblem()" [attr.stroke]="effectiveStrokeColor()" stroke-width="2" />
+                    <circle cx="8" cy="-2" r="5" [attr.fill]="effectiveColorEmblem()" [attr.stroke]="effectiveStrokeColor()" stroke-width="2" />
+                    <circle cx="5" cy="7" r="5" [attr.fill]="effectiveColorEmblem()" [attr.stroke]="effectiveStrokeColor()" stroke-width="2" />
+                    <circle cx="-5" cy="7" r="5" [attr.fill]="effectiveColorEmblem()" [attr.stroke]="effectiveStrokeColor()" stroke-width="2" />
+                    <circle cx="-8" cy="-2" r="5" [attr.fill]="effectiveColorEmblem()" [attr.stroke]="effectiveStrokeColor()" stroke-width="2" />
+                    <circle cx="0" cy="0" r="4.2" fill="#facc15" [attr.stroke]="effectiveStrokeColor()" stroke-width="2" />
                   }
                   @case ('bolt') {
                     <polygon
                       points="2,-14 -8,2 -1,2 -4,14 9,-3 1,-3"
                       [attr.fill]="effectiveColorEmblem()"
                       [attr.stroke]="effectiveStrokeColor()"
-                      stroke-width="2"
+                      stroke-width="2.4"
                       stroke-linejoin="round"
                     />
                   }
@@ -250,336 +233,308 @@
               </g>
             </g>
 
-            <!-- HEAD (Parented to Spine via Neck Pivot at 200, 206) -->
+            <!-- HEAD & WISPY HAIR TUFTS (Compact proportions, pivots on shorter neck at 200, 199) -->
             <g id="head-pivot" [attr.transform]="headTransform()">
               <g id="head-group">
-                <ellipse cx="200" cy="136" rx="80" ry="74" [attr.fill]="effectiveColorBase()" />
+                <!-- Head Fill & Soft Crescent Shade -->
+                <ellipse cx="201" cy="150" rx="47" ry="44.5" [attr.fill]="effectiveColorBase()" />
                 <path
-                  d="M 196 63 C 148 64 120 98 120 136 C 120 176 150 208 196 210 C 164 202 141 172 141 136 C 141 98 162 70 196 63 Z"
+                  d="M 197 106.5 C 169 108.5 154 127 154 150 C 154 174 172 192.5 197 194 C 178 188 165 171 165 150 C 165 128 177 112 197 106.5 Z"
                   [attr.fill]="effectiveColorShade()"
-                  opacity="0.62"
+                  opacity="0.34"
                 />
-                <path
-                  d="M 181 64 C 234 57 280 90 280 136 C 280 183 240 210 198 210 C 152 210 120 178 120 136 C 120 102 139 73 175 65"
+
+                <!-- Organic Hand-Drawn Head Contour -->
+                <ellipse
+                  cx="201"
+                  cy="150"
+                  rx="47"
+                  ry="44.5"
                   fill="none"
                   [attr.stroke]="effectiveStrokeColor()"
-                  [attr.stroke-width]="sw(3.8)"
-                  stroke-linecap="round"
+                  [attr.stroke-width]="sw(3.0)"
                 />
 
-                <!-- Blush Cheeks -->
-                <g transform="translate(155, 152) rotate(-6)">
-                  <ellipse cx="0" cy="0" rx="11.5" ry="6.2" [attr.fill]="effectiveColorBlush()" opacity="0.85" />
-                  <line x1="-3.5" y1="-2" x2="-5" y2="2" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
-                  <line x1="2" y1="-2" x2="0.5" y2="2" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
-                </g>
-                <g transform="translate(244, 138) rotate(-6)">
-                  <ellipse cx="0" cy="0" rx="11.5" ry="6.2" [attr.fill]="effectiveColorBlush()" opacity="0.85" />
-                  <line x1="-3.5" y1="-2" x2="-5" y2="2" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
-                  <line x1="2" y1="-2" x2="0.5" y2="2" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
+                <!-- Wispy Sketch Hair Tufts -->
+                <g id="hair-tufts" fill="none" [attr.stroke]="effectiveStrokeColor()" stroke-linecap="round">
+                  <!-- Upper-left lively cowlick tufts -->
+                  <path d="M 168 119 Q 163 110 159 105" [attr.stroke-width]="sw(2.2)" />
+                  <path d="M 170 118 Q 171 106 174 100" [attr.stroke-width]="sw(2.3)" />
+                  <!-- Sweeping top crown strands -->
+                  <path d="M 185 108 Q 198 97 213 93" [attr.stroke-width]="sw(2.4)" />
+                  <path d="M 201 106 Q 217 98 232 98" [attr.stroke-width]="sw(2.4)" />
+                  <path d="M 219 110 Q 229 105 240 106" [attr.stroke-width]="sw(2.2)" />
                 </g>
 
-                <!-- Dynamic Face Expression (Eyebrows + Gaze/Blink Eyes + Mouth + Tears) -->
+                <!-- Subtle Warm Cheek Blush -->
+                <ellipse cx="176" cy="156" rx="6.4" ry="3.6" [attr.fill]="effectiveColorBlush()" opacity="0.48" />
+                <ellipse cx="233" cy="153" rx="6.4" ry="3.6" [attr.fill]="effectiveColorBlush()" opacity="0.48" />
+
+                <!-- Dynamic Face Expression (Balanced size with clean breathing room for clear emotions) -->
                 <g id="face-expression">
                   @switch (effectiveExpression()) {
-                    @case ('happy') {
-                      <!-- Warm relaxed eyebrows -->
-                      <path d="M 159 116 Q 168 111 177 115" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.4)" stroke-linecap="round" />
-                      <path d="M 221 107 Q 230 102 239 106" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.4)" stroke-linecap="round" />
-                      <!-- Eyes with gaze & blink -->
-                      <g [attr.transform]="gazeTransform()">
-                        <g [attr.transform]="'translate(168 133) scale(1 ' + eyeBlinkScaleY() + ') translate(-168 -133)'">
-                          <ellipse cx="168" cy="133" rx="4.5" ry="6.6" [attr.fill]="effectiveStrokeColor()" />
-                          <circle cx="169.6" cy="130.6" r="1.5" fill="#ffffff" />
-                        </g>
-                        <g [attr.transform]="'translate(230 124) scale(1 ' + eyeBlinkScaleY() + ') translate(-230 -124)'">
-                          <ellipse cx="230" cy="124" rx="4.5" ry="6.6" [attr.fill]="effectiveStrokeColor()" />
-                          <circle cx="231.6" cy="121.6" r="1.5" fill="#ffffff" />
-                        </g>
-                      </g>
-                      <path
-                        d="M 188 143 Q 203 155 216 139"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.2)"
-                        stroke-linecap="round"
-                      />
-                    }
                     @case ('smiling') {
-                      <!-- Cheerful lifted eyebrows -->
-                      <path d="M 158 114 Q 168 108 178 113" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.5)" stroke-linecap="round" />
-                      <path d="M 220 105 Q 230 99 240 104" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.5)" stroke-linecap="round" />
-                      <!-- Bright eyes with lower-lid smile warmth -->
+                      <!-- Joyful arched eyes (^ ^) + open D-smile with tongue -->
+                      <path
+                        d="M 185 142 Q 191.5 132 198 142"
+                        fill="none"
+                        [attr.stroke]="effectiveStrokeColor()"
+                        [attr.stroke-width]="sw(2.7)"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M 216 139.5 Q 222.5 129.5 229 139.5"
+                        fill="none"
+                        [attr.stroke]="effectiveStrokeColor()"
+                        [attr.stroke-width]="sw(2.7)"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M 192 155 Q 207.5 157.5 222 153 C 221 170.5 193.5 172 192 155 Z"
+                        [attr.fill]="effectiveColorBase()"
+                        [attr.stroke]="effectiveStrokeColor()"
+                        [attr.stroke-width]="sw(2.5)"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M 196.5 165 Q 205.5 160 214 167.5"
+                        fill="none"
+                        [attr.stroke]="effectiveStrokeColor()"
+                        [attr.stroke-width]="sw(2.1)"
+                        stroke-linecap="round"
+                      />
+                    }
+
+                    @case ('happy') {
+                      <path d="M 184.5 130 Q 191 126 197.5 129.5" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.0)" stroke-linecap="round" />
+                      <path d="M 216 127.5 Q 222.5 123.5 229 127" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.0)" stroke-linecap="round" />
                       <g [attr.transform]="gazeTransform()">
-                        <g [attr.transform]="'translate(168 132) scale(1 ' + eyeBlinkScaleY() + ') translate(-168 -132)'">
-                          <ellipse cx="168" cy="132" rx="4.7" ry="6.8" [attr.fill]="effectiveStrokeColor()" />
-                          <circle cx="169.8" cy="129.5" r="1.6" fill="#ffffff" />
+                        <g [attr.transform]="'translate(191 141) scale(1 ' + eyeBlinkScaleY() + ') translate(-191 -141)'">
+                          <ellipse cx="191" cy="141" rx="3.2" ry="4.6" [attr.fill]="effectiveStrokeColor()" />
+                          <circle cx="192.1" cy="139.3" r="1.05" fill="#ffffff" />
                         </g>
-                        <g [attr.transform]="'translate(230 123) scale(1 ' + eyeBlinkScaleY() + ') translate(-230 -123)'">
-                          <ellipse cx="230" cy="123" rx="4.7" ry="6.8" [attr.fill]="effectiveStrokeColor()" />
-                          <circle cx="231.8" cy="120.5" r="1.6" fill="#ffffff" />
+                        <g [attr.transform]="'translate(222.5 138.5) scale(1 ' + eyeBlinkScaleY() + ') translate(-222.5 -138.5)'">
+                          <ellipse cx="222.5" cy="138.5" rx="3.2" ry="4.6" [attr.fill]="effectiveStrokeColor()" />
+                          <circle cx="223.6" cy="136.8" r="1.05" fill="#ffffff" />
                         </g>
                       </g>
-                      <!-- Expressive warm smile with subtle cheek dimple -->
                       <path
-                        d="M 185 142 Q 203 158 219 138"
+                        d="M 194.5 156.5 Q 207.5 166.5 220 154"
                         fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.3)"
-                        stroke-linecap="round"
-                      />
-                      <path
-                        d="M 218 136 Q 221 138 220 142"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(2.0)"
-                        stroke-linecap="round"
-                      />
-                    }
-                    @case ('winking') {
-                      <path d="M 159 115 Q 168 110 177 114" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.4)" stroke-linecap="round" />
-                      <path d="M 221 110 Q 230 105 239 109" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.4)" stroke-linecap="round" />
-                      <g [attr.transform]="gazeTransform()">
-                        <ellipse cx="168" cy="134" rx="4.5" ry="6.5" [attr.fill]="effectiveStrokeColor()" />
-                        <circle cx="169.5" cy="131.5" r="1.5" fill="#ffffff" />
-                      </g>
-                      <path
-                        d="M 223 128 Q 230 119 238 127"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.2)"
-                        stroke-linecap="round"
-                      />
-                      <path
-                        d="M 189 144 Q 204 156 216 138"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.2)"
-                        stroke-linecap="round"
-                      />
-                    }
-                    @case ('surprised') {
-                      <path d="M 158 109 Q 168 101 178 108" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.5)" stroke-linecap="round" />
-                      <path d="M 220 100 Q 230 92 240 99" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.5)" stroke-linecap="round" />
-                      <g [attr.transform]="gazeTransform()">
-                        <ellipse cx="168" cy="131" rx="5.3" ry="7.5" [attr.fill]="effectiveStrokeColor()" />
-                        <circle cx="169.8" cy="128.2" r="1.7" fill="#ffffff" />
-                        <ellipse cx="230" cy="122" rx="5.3" ry="7.5" [attr.fill]="effectiveStrokeColor()" />
-                        <circle cx="231.8" cy="119.2" r="1.7" fill="#ffffff" />
-                      </g>
-                      <ellipse
-                        cx="202"
-                        cy="147"
-                        rx="6.6"
-                        ry="7.8"
-                        fill="#e06558"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.0)"
-                      />
-                    }
-                    @case ('sleepy') {
-                      <path d="M 159 120 Q 168 118 177 121" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.2)" stroke-linecap="round" />
-                      <path d="M 221 112 Q 230 110 239 112" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.2)" stroke-linecap="round" />
-                      <path
-                        d="M 160 134 Q 168 141 176 133"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.2)"
-                        stroke-linecap="round"
-                      />
-                      <path
-                        d="M 222 126 Q 230 133 238 124"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.2)"
-                        stroke-linecap="round"
-                      />
-                      <path
-                        d="M 193 145 Q 202 148 211 143"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.0)"
-                        stroke-linecap="round"
-                      />
-                    }
-                    @case ('excited') {
-                      <path d="M 158 110 Q 168 103 178 109" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.5)" stroke-linecap="round" />
-                      <path d="M 220 101 Q 230 94 240 100" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.5)" stroke-linecap="round" />
-                      <path
-                        d="M 161 136 Q 168 122 175 135"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.2)"
-                        stroke-linecap="round"
-                      />
-                      <path
-                        d="M 223 128 Q 230 114 237 127"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.2)"
-                        stroke-linecap="round"
-                      />
-                      <path
-                        d="M 188 142 Q 203 161 216 138 Z"
-                        fill="#e06558"
                         [attr.stroke]="effectiveStrokeColor()"
                         [attr.stroke-width]="sw(2.6)"
+                        stroke-linecap="round"
+                      />
+                    }
+
+                    @case ('winking') {
+                      <path d="M 184.5 130 Q 191 126 197.5 129.5" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.0)" stroke-linecap="round" />
+                      <path d="M 216 128.5 Q 222.5 125 229 128.5" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.0)" stroke-linecap="round" />
+                      <g [attr.transform]="gazeTransform()">
+                        <ellipse cx="191" cy="141" rx="3.2" ry="4.6" [attr.fill]="effectiveStrokeColor()" />
+                        <circle cx="192.1" cy="139.3" r="1.05" fill="#ffffff" />
+                      </g>
+                      <path
+                        d="M 216.5 140 Q 222.5 133 228.5 139.5"
+                        fill="none"
+                        [attr.stroke]="effectiveStrokeColor()"
+                        [attr.stroke-width]="sw(2.6)"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M 194 156 Q 207.5 167 220.5 153.5"
+                        fill="none"
+                        [attr.stroke]="effectiveStrokeColor()"
+                        [attr.stroke-width]="sw(2.6)"
+                        stroke-linecap="round"
+                      />
+                    }
+
+                    @case ('surprised') {
+                      <path d="M 183.5 125.5 Q 191 119.5 198.5 125" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.1)" stroke-linecap="round" />
+                      <path d="M 215 123 Q 222.5 117 230 122.5" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.1)" stroke-linecap="round" />
+                      <g [attr.transform]="gazeTransform()">
+                        <ellipse cx="191" cy="140" rx="3.7" ry="5.2" [attr.fill]="effectiveStrokeColor()" />
+                        <circle cx="192.3" cy="138" r="1.2" fill="#ffffff" />
+                        <ellipse cx="222.5" cy="137.5" rx="3.7" ry="5.2" [attr.fill]="effectiveStrokeColor()" />
+                        <circle cx="223.8" cy="135.5" r="1.2" fill="#ffffff" />
+                      </g>
+                      <ellipse
+                        cx="207.5"
+                        cy="160"
+                        rx="4.8"
+                        ry="5.8"
+                        [attr.fill]="effectiveColorBase()"
+                        [attr.stroke]="effectiveStrokeColor()"
+                        [attr.stroke-width]="sw(2.5)"
+                      />
+                    }
+
+                    @case ('sleepy') {
+                      <path d="M 184.5 133.5 Q 191 132 197.5 134" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(1.9)" stroke-linecap="round" />
+                      <path d="M 216 131 Q 222.5 129.5 229 131.5" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(1.9)" stroke-linecap="round" />
+                      <path d="M 185 142 Q 191 147 197 141" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.5)" stroke-linecap="round" />
+                      <path d="M 216.5 139.5 Q 222.5 144.5 228.5 138.5" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.5)" stroke-linecap="round" />
+                      <path d="M 200 159 Q 207 161.5 214 158" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.4)" stroke-linecap="round" />
+                    }
+
+                    @case ('excited') {
+                      <path d="M 183.5 127 Q 191 121 198.5 126.5" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.1)" stroke-linecap="round" />
+                      <path d="M 215 124.5 Q 222.5 118.5 230 124" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.1)" stroke-linecap="round" />
+                      <path d="M 185 142.5 Q 191.5 131 198 142" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.7)" stroke-linecap="round" />
+                      <path d="M 216 140 Q 222.5 128.5 229 139.5" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.7)" stroke-linecap="round" />
+                      <path
+                        d="M 191 154 Q 207.5 157.5 223 152.5 C 222 172.5 192.5 174 191 154 Z"
+                        fill="#e06558"
+                        [attr.stroke]="effectiveStrokeColor()"
+                        [attr.stroke-width]="sw(2.4)"
                         stroke-linejoin="round"
                       />
-                    }
-                    @case ('shy') {
-                      <path d="M 159 119 Q 168 115 176 112" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.2)" stroke-linecap="round" />
-                      <path d="M 222 103 Q 230 106 239 109" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.2)" stroke-linecap="round" />
-                      <g [attr.transform]="gazeTransform()">
-                        <ellipse cx="170" cy="135" rx="4.1" ry="5.9" [attr.fill]="effectiveStrokeColor()" />
-                        <circle cx="171.2" cy="133" r="1.3" fill="#ffffff" />
-                        <ellipse cx="228" cy="126" rx="4.1" ry="5.9" [attr.fill]="effectiveStrokeColor()" />
-                        <circle cx="229.2" cy="124" r="1.3" fill="#ffffff" />
-                      </g>
                       <path
-                        d="M 196 146 Q 201 151 206 145"
-                        fill="none"
+                        d="M 197 166 Q 206 161 215 168.5"
+                        fill="#f5b89a"
                         [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(2.9)"
+                        [attr.stroke-width]="sw(1.8)"
                         stroke-linecap="round"
                       />
                     }
-                    @case ('sad') {
-                      <!-- Sorrowful inner-raised eyebrows -->
-                      <path d="M 157 120 Q 167 117 177 110" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.6)" stroke-linecap="round" />
-                      <path d="M 221 102 Q 231 108 241 110" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.6)" stroke-linecap="round" />
-                      <g [attr.transform]="gazeTransform()">
-                        <g [attr.transform]="'translate(168 135) scale(1 ' + eyeBlinkScaleY() + ') translate(-168 -135)'">
-                          <ellipse cx="168" cy="135" rx="4.4" ry="6.2" [attr.fill]="effectiveStrokeColor()" />
-                          <circle cx="169.3" cy="132.8" r="1.4" fill="#ffffff" />
-                        </g>
-                        <g [attr.transform]="'translate(230 126) scale(1 ' + eyeBlinkScaleY() + ') translate(-230 -126)'">
-                          <ellipse cx="230" cy="126" rx="4.4" ry="6.2" [attr.fill]="effectiveStrokeColor()" />
-                          <circle cx="231.3" cy="123.8" r="1.4" fill="#ffffff" />
-                        </g>
-                      </g>
-                      <path
-                        d="M 192 150 Q 202 142 212 148"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.0)"
-                        stroke-linecap="round"
-                      />
-                    }
-                    @case ('teary') {
-                      <!-- Upturned quivering brows -->
-                      <path d="M 156 121 Q 167 117 177 109" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.7)" stroke-linecap="round" />
-                      <path d="M 221 101 Q 231 108 242 110" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.7)" stroke-linecap="round" />
-                      <!-- Large glossy watery eyes with pooling tear meniscus -->
-                      <g [attr.transform]="gazeTransform()">
-                        <ellipse cx="168" cy="134" rx="5.2" ry="7.2" [attr.fill]="effectiveStrokeColor()" />
-                        <circle cx="166.5" cy="130.8" r="1.9" fill="#ffffff" />
-                        <circle cx="170.2" cy="135.8" r="1.1" fill="#ffffff" />
-                        <path d="M 162 139 Q 168 144 174 139" fill="#7dd3fc" opacity="0.88" />
 
-                        <ellipse cx="230" cy="125" rx="5.2" ry="7.2" [attr.fill]="effectiveStrokeColor()" />
-                        <circle cx="228.5" cy="121.8" r="1.9" fill="#ffffff" />
-                        <circle cx="232.2" cy="126.8" r="1.1" fill="#ffffff" />
-                        <path d="M 224 130 Q 230 135 236 130" fill="#7dd3fc" opacity="0.88" />
+                    @case ('shy') {
+                      <path d="M 184.5 133.5 Q 191 131 197 128.5" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(1.9)" stroke-linecap="round" />
+                      <path d="M 217 126 Q 222.5 128.5 229 131" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(1.9)" stroke-linecap="round" />
+                      <g [attr.transform]="gazeTransform()">
+                        <ellipse cx="191.5" cy="142" rx="2.9" ry="4.2" [attr.fill]="effectiveStrokeColor()" />
+                        <circle cx="192.4" cy="140.6" r="0.95" fill="#ffffff" />
+                        <ellipse cx="221.5" cy="139.5" rx="2.9" ry="4.2" [attr.fill]="effectiveStrokeColor()" />
+                        <circle cx="222.4" cy="138.1" r="0.95" fill="#ffffff" />
+                      </g>
+                      <path d="M 201.5 159 Q 206.5 163 211.5 158" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.3)" stroke-linecap="round" />
+                    }
+
+                    @case ('sad') {
+                      <path d="M 183 134.5 Q 190.5 132 198 127" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.1)" stroke-linecap="round" />
+                      <path d="M 216 124.5 Q 223.5 129.5 231 131.5" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.1)" stroke-linecap="round" />
+                      <g [attr.transform]="gazeTransform()">
+                        <g [attr.transform]="'translate(191 142.5) scale(1 ' + eyeBlinkScaleY() + ') translate(-191 -142.5)'">
+                          <ellipse cx="191" cy="142.5" rx="3.1" ry="4.4" [attr.fill]="effectiveStrokeColor()" />
+                          <circle cx="192" cy="141" r="1.0" fill="#ffffff" />
+                        </g>
+                        <g [attr.transform]="'translate(222.5 140) scale(1 ' + eyeBlinkScaleY() + ') translate(-222.5 -140)'">
+                          <ellipse cx="222.5" cy="140" rx="3.1" ry="4.4" [attr.fill]="effectiveStrokeColor()" />
+                          <circle cx="223.5" cy="138.5" r="1.0" fill="#ffffff" />
+                        </g>
                       </g>
                       <path
-                        d="M 191 151 Q 202 141 213 149"
+                        d="M 198.5 163 Q 207 156.5 215.5 162"
                         fill="none"
                         [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.1)"
+                        [attr.stroke-width]="sw(2.5)"
                         stroke-linecap="round"
                       />
                     }
+
+                    @case ('teary') {
+                      <path d="M 183 135 Q 190.5 132 198 126" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.2)" stroke-linecap="round" />
+                      <path d="M 216 123.5 Q 223.5 129.5 231 132" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.2)" stroke-linecap="round" />
+                      <g [attr.transform]="gazeTransform()">
+                        <ellipse cx="191" cy="142" rx="3.7" ry="5.1" [attr.fill]="effectiveStrokeColor()" />
+                        <circle cx="189.9" cy="139.8" r="1.35" fill="#ffffff" />
+                        <circle cx="192.5" cy="143.3" r="0.8" fill="#ffffff" />
+                        <path d="M 186.5 145.5 Q 191 149 195.5 145.5" fill="#7dd3fc" opacity="0.9" />
+
+                        <ellipse cx="222.5" cy="139.5" rx="3.7" ry="5.1" [attr.fill]="effectiveStrokeColor()" />
+                        <circle cx="221.4" cy="137.3" r="1.35" fill="#ffffff" />
+                        <circle cx="224.0" cy="140.8" r="0.8" fill="#ffffff" />
+                        <path d="M 218 143 Q 222.5 146.5 227 143" fill="#7dd3fc" opacity="0.9" />
+                      </g>
+                      <path
+                        d="M 197.5 163 Q 207 155.5 216.5 162"
+                        fill="none"
+                        [attr.stroke]="effectiveStrokeColor()"
+                        [attr.stroke-width]="sw(2.5)"
+                        stroke-linecap="round"
+                      />
+                    }
+
                     @case ('crying') {
                       <!-- Deeply furrowed sad eyebrows -->
+                      <path d="M 182.5 135 Q 190.5 131.5 198 125" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.3)" stroke-linecap="round" />
+                      <path d="M 216 122.5 Q 223.5 129.5 231.5 132" fill="none" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(2.3)" stroke-linecap="round" />
+
+                      <!-- Squeezed sorrowful eyelids (> <) -->
                       <path
-                        d="M 155 121 Q 167 117 177 108"
+                        d="M 184.5 138.5 Q 192 142.5 197 142 Q 191 145.5 184.5 146"
                         fill="none"
                         [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(2.8)"
+                        [attr.stroke-width]="sw(2.5)"
                         stroke-linecap="round"
+                        stroke-linejoin="round"
                       />
                       <path
-                        d="M 221 100 Q 231 108 243 110"
+                        d="M 229 136 Q 221.5 140 216.5 140 Q 222.5 143.5 229 144"
                         fill="none"
                         [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(2.8)"
+                        [attr.stroke-width]="sw(2.5)"
                         stroke-linecap="round"
+                        stroke-linejoin="round"
                       />
 
-                      <!-- Squeezed sorrowful eyelids (> <) with watery tear wells -->
-                      <path
-                        d="M 160 130 Q 170 135 176 134 Q 168 139 160 140"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.1)"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                      <path
-                        d="M 238 120 Q 228 126 222 126 Q 230 130 238 131"
-                        fill="none"
-                        [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(3.1)"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
                       <!-- Glistening tear pools at outer eye corners -->
-                      <ellipse cx="162" cy="141" rx="4.2" ry="2.4" fill="#7dd3fc" opacity="0.9" />
-                      <ellipse cx="236" cy="132" rx="4.2" ry="2.4" fill="#7dd3fc" opacity="0.9" />
+                      <ellipse cx="185" cy="147.5" rx="3.0" ry="1.8" fill="#7dd3fc" opacity="0.9" />
+                      <ellipse cx="228.5" cy="145" rx="3.0" ry="1.8" fill="#7dd3fc" opacity="0.9" />
 
                       <!-- Gravity-accelerated streaming teardrops -->
                       <g
-                        [attr.transform]="'translate(161 ' + (143 + tearL1().y) + ') scale(' + tearL1().scale + ')'"
+                        [attr.transform]="'translate(184.5 ' + (149.5 + tearL1().y * 0.65) + ') scale(' + tearL1().scale * 0.78 + ')'"
                         [attr.opacity]="tearL1().opacity"
                       >
                         <path
-                          d="M 0 -5 C -3.5 0 -3.5 5 0 5 C 3.5 5 3.5 0 0 -5 Z"
+                          d="M 0 -4.2 C -2.8 0 -2.8 4.2 0 4.2 C 2.8 4.2 2.8 0 0 -4.2 Z"
                           fill="#38bdf8"
                           [attr.stroke]="effectiveStrokeColor()"
-                          [attr.stroke-width]="sw(1.5)"
+                          [attr.stroke-width]="sw(1.25)"
                         />
                       </g>
                       <g
-                        [attr.transform]="'translate(165 ' + (143 + tearL2().y) + ') scale(' + tearL2().scale + ')'"
+                        [attr.transform]="'translate(187.5 ' + (149.5 + tearL2().y * 0.65) + ') scale(' + tearL2().scale * 0.75 + ')'"
                         [attr.opacity]="tearL2().opacity"
                       >
                         <path
-                          d="M 0 -4.5 C -3 0 -3 4.5 0 4.5 C 3 4.5 3 0 0 -4.5 Z"
+                          d="M 0 -3.8 C -2.5 0 -2.5 3.8 0 3.8 C 2.5 3.8 2.5 0 0 -3.8 Z"
                           fill="#7dd3fc"
                           [attr.stroke]="effectiveStrokeColor()"
-                          [attr.stroke-width]="sw(1.4)"
+                          [attr.stroke-width]="sw(1.15)"
                         />
                       </g>
                       <g
-                        [attr.transform]="'translate(237 ' + (134 + tearR1().y) + ') scale(' + tearR1().scale + ')'"
+                        [attr.transform]="'translate(229 ' + (147 + tearR1().y * 0.65) + ') scale(' + tearR1().scale * 0.78 + ')'"
                         [attr.opacity]="tearR1().opacity"
                       >
                         <path
-                          d="M 0 -5 C -3.5 0 -3.5 5 0 5 C 3.5 5 3.5 0 0 -5 Z"
+                          d="M 0 -4.2 C -2.8 0 -2.8 4.2 0 4.2 C 2.8 4.2 2.8 0 0 -4.2 Z"
                           fill="#38bdf8"
                           [attr.stroke]="effectiveStrokeColor()"
-                          [attr.stroke-width]="sw(1.5)"
+                          [attr.stroke-width]="sw(1.25)"
                         />
                       </g>
                       <g
-                        [attr.transform]="'translate(233 ' + (134 + tearR2().y) + ') scale(' + tearR2().scale + ')'"
+                        [attr.transform]="'translate(226 ' + (147 + tearR2().y * 0.65) + ') scale(' + tearR2().scale * 0.75 + ')'"
                         [attr.opacity]="tearR2().opacity"
                       >
                         <path
-                          d="M 0 -4.5 C -3 0 -3 4.5 0 4.5 C 3 4.5 3 0 0 -4.5 Z"
+                          d="M 0 -3.8 C -2.5 0 -2.5 3.8 0 3.8 C 2.5 3.8 2.5 0 0 -3.8 Z"
                           fill="#7dd3fc"
                           [attr.stroke]="effectiveStrokeColor()"
-                          [attr.stroke-width]="sw(1.4)"
+                          [attr.stroke-width]="sw(1.15)"
                         />
                       </g>
 
-                      <!-- Expressive wailing/trembling open sad mouth -->
+                      <!-- Expressive open crying mouth -->
                       <path
-                        d="M 189 152 C 191 141 212 139 215 150 C 216 155 208 156 202 154 C 196 156 188 156 189 152 Z"
-                        fill="#d9534f"
+                        d="M 196.5 164 C 198 155 216 154 218.5 163.5 C 219.5 167.5 212.5 168.5 207.5 166.5 C 202.5 168.5 195.5 167.5 196.5 164 Z"
+                        fill="#e06558"
                         [attr.stroke]="effectiveStrokeColor()"
-                        [attr.stroke-width]="sw(2.7)"
+                        [attr.stroke-width]="sw(2.3)"
                         stroke-linejoin="round"
                       />
                     }
@@ -588,29 +543,33 @@
               </g>
             </g>
 
-            <!-- RIGHT (FRONT) ARM -->
+            <!-- RIGHT (FRONT) ARM (Originates cleanly from collar apex 202, 206) -->
             <g id="arm-right-anim">
               <g id="arm-right-pivot" [attr.transform]="armRTransform()">
                 <path
-                  d="M 238 218 Q 248 238 252 258"
+                  d="M 202 206 Q 215 226 224 248"
                   fill="none"
                   [attr.stroke]="effectiveStrokeColor()"
-                  [attr.stroke-width]="sw(3.5)"
+                  [attr.stroke-width]="sw(3.0)"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                 />
                 <g id="arm-right-elbow-anim">
                   <g id="arm-right-elbow-pivot" [attr.transform]="elbowRTransform()">
                     <path
-                      d="M 252 258 Q 252 276 248 294"
+                      d="M 224 248 Q 231 266 236 284"
                       fill="none"
                       [attr.stroke]="effectiveStrokeColor()"
-                      [attr.stroke-width]="sw(3.5)"
+                      [attr.stroke-width]="sw(3.0)"
                       stroke-linecap="round"
                       stroke-linejoin="round"
                     />
                     <g id="arm-right-wrist-pivot" [attr.transform]="wristRTransform()">
-                      <g id="hand-right" [attr.transform]="handRInnerTransform()" [attr.data-hand-pose]="effectiveHandR()">
+                      <g
+                        id="hand-right"
+                        [attr.transform]="handRInnerTransform()"
+                        [attr.data-hand-pose]="effectiveHandR()"
+                      >
                         <ng-container
                           [ngTemplateOutlet]="handArtwork"
                           [ngTemplateOutletContext]="{ pose: effectiveHandR() }"
@@ -625,266 +584,130 @@
         </g>
       </g>
 
-      <!-- Sculpted 2D Studio Doodle Hand Poses (origin 0,0 = wrist center; +Y = fingertips; +X = thumb side) -->
+      <!-- Sleek Proportional Doodle Hand Poses (origin 0,0 = wrist; +Y = fingertips; +X = thumb side) -->
       <ng-template #handArtwork let-pose="pose">
-  @switch (pose) {
-    @case ('open') {
-      <!-- Friendly rounded 4-finger open palm for waving, cheering & reactions -->
-      <path
-        d="M -3.2 -1.4
-           C -6.6 1.5 -8.8 5.2 -9.0 9.6
-           L -9.4 15.2 C -9.5 18.2 -5.4 18.6 -4.8 15.5 L -4.4 12.2
-           L -3.8 18.8 C -3.6 22.0 1.0 22.2 1.4 18.8 L 1.8 12.4
-           L 2.6 17.6 C 3.0 20.6 7.2 20.0 7.0 16.8 L 6.5 10.6
-           C 8.4 11.8 10.6 12.8 12.2 11.4
-           C 13.8 10.0 13.0 7.2 10.6 5.8
-           C 8.4 4.6 6.8 3.2 5.6 1.4
-           C 4.8 0.0 4.0 -0.8 3.2 -1.4 Z"
-        [attr.fill]="effectiveColorBase()"
-      />
-      <path
-        d="M -3.2 -1.2 C -6.4 1.8 -8.5 5.6 -8.8 10.2 L -9.1 15.2 C -8.8 17.2 -6.6 17.5 -5.8 15.6 C -5.4 11.0 -4.8 5.8 -2.2 2.2 C -1.4 0.8 -0.8 -0.4 -0.4 -1.2 Z"
-        [attr.fill]="effectiveColorShade()"
-        opacity="0.56"
-      />
-      <path
-        d="M -3.2 -1.4
-           C -6.6 1.5 -8.8 5.2 -9.0 9.6
-           L -9.4 15.2 C -9.5 18.2 -5.4 18.6 -4.8 15.5 L -4.4 12.2
-           L -3.8 18.8 C -3.6 22.0 1.0 22.2 1.4 18.8 L 1.8 12.4
-           L 2.6 17.6 C 3.0 20.6 7.2 20.0 7.0 16.8 L 6.5 10.6
-           C 8.4 11.8 10.6 12.8 12.2 11.4
-           C 13.8 10.0 13.0 7.2 10.6 5.8
-           C 8.4 4.6 6.8 3.2 5.6 1.4
-           C 4.8 0.0 4.0 -0.8 3.2 -1.4"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(2.6)"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <!-- Soft palm & thumb-base doodle crease -->
-      <path
-        d="M 2.4 5.8 Q 4.8 7.8 5.8 10.2"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(1.8)"
-        stroke-linecap="round"
-        opacity="0.78"
-      />
-    }
+        @switch (pose) {
+          @case ('open') {
+            <!-- Proportional 4-finger open waving doodle hand -->
+            <path
+              d="M -2.2 -0.8
+                 C -4.6 1.2 -6.0 3.8 -6.2 6.8
+                 L -6.4 10.6 C -6.5 12.6 -3.8 12.8 -3.4 10.8 L -3.1 8.5
+                 L -2.6 13.0 C -2.4 15.2 0.7 15.3 1.0 13.0 L 1.2 8.6
+                 L 1.8 12.2 C 2.1 14.2 4.9 13.8 4.8 11.6 L 4.4 7.4
+                 C 5.8 8.2 7.4 8.9 8.5 7.9
+                 C 9.6 6.9 9.0 4.9 7.3 4.0
+                 C 5.7 3.1 4.5 2.0 3.6 0.8
+                 C 3.0 0.0 2.6 -0.5 2.2 -0.8 Z"
+              [attr.fill]="effectiveColorBase()"
+              [attr.stroke]="effectiveStrokeColor()"
+              [attr.stroke-width]="sw(2.3)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          }
 
-    @case ('cup') {
-      <!-- Soft cupped hand for crying cheeks, wiping tears, shy & thinking poses -->
-      <path
-        d="M -3.1 -1.4
-           C -6.8 2.0 -8.2 7.6 -6.8 13.4
-           C -5.6 17.8 -1.8 20.2 2.2 19.4
-           C 5.8 18.6 7.6 15.4 7.0 11.5
-           C 8.9 10.5 9.6 7.6 8.3 4.8
-           C 7.0 2.0 4.9 0.0 3.1 -1.4 Z"
-        [attr.fill]="effectiveColorBase()"
-      />
-      <path
-        d="M -3.0 -1.2 C -6.5 2.4 -7.8 7.8 -6.5 13.2 C -5.4 17.0 -2.6 19.2 0.5 19.2 C -2.4 16.4 -3.4 11.2 -2.6 5.6 C -2.0 2.2 -1.2 0.2 -0.5 -1.2 Z"
-        [attr.fill]="effectiveColorShade()"
-        opacity="0.56"
-      />
-      <path
-        d="M -3.1 -1.4
-           C -6.8 2.0 -8.2 7.6 -6.8 13.4
-           C -5.6 17.8 -1.8 20.2 2.2 19.4
-           C 5.8 18.6 7.6 15.4 7.0 11.5
-           C 8.9 10.5 9.6 7.6 8.3 4.8
-           C 7.0 2.0 4.9 0.0 3.1 -1.4"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(2.7)"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M 3.0 6.2 Q 5.2 8.8 6.7 11.4"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(2.0)"
-        stroke-linecap="round"
-      />
-      <path
-        d="M -2.2 13.0 Q -1.0 16.4 0.8 19.0"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(1.8)"
-        stroke-linecap="round"
-        opacity="0.82"
-      />
-    }
+          @case ('cup') {
+            <!-- Delicate cupped doodle hand for cheeks, wiping tears & thinking -->
+            <path
+              d="M -2.0 -0.8
+                 C -4.5 1.5 -5.4 5.2 -4.4 9.2
+                 C -3.6 12.2 -1.0 13.8 1.6 13.2
+                 C 4.0 12.6 5.2 10.4 4.8 7.8
+                 C 6.1 7.0 6.6 5.0 5.7 3.2
+                 C 4.8 1.3 3.3 0.0 2.0 -0.8 Z"
+              [attr.fill]="effectiveColorBase()"
+              [attr.stroke]="effectiveStrokeColor()"
+              [attr.stroke-width]="sw(2.4)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M 2.0 4.2 Q 3.5 6.0 4.5 7.7"
+              fill="none"
+              [attr.stroke]="effectiveStrokeColor()"
+              [attr.stroke-width]="sw(1.7)"
+              stroke-linecap="round"
+            />
+          }
 
-    @case ('fist') {
-      <!-- Compact rounded fist for hands-on-hips, running & energetic stances -->
-      <path
-        d="M -3.2 -1.4
-           C -7.2 1.5 -8.4 6.6 -6.6 10.8
-           C -5.0 14.2 -0.8 15.2 3.4 14.3
-           C 7.2 13.5 8.8 10.2 8.0 5.8
-           C 7.3 2.2 5.2 0.0 3.2 -1.4 Z"
-        [attr.fill]="effectiveColorBase()"
-      />
-      <path
-        d="M -3.1 -1.2 C -6.8 1.8 -7.9 6.6 -6.3 10.6 C -4.9 13.6 -1.6 14.6 1.4 14.3 C -1.8 12.2 -3.0 8.2 -2.4 3.8 C -1.9 1.2 -1.1 -0.2 -0.5 -1.2 Z"
-        [attr.fill]="effectiveColorShade()"
-        opacity="0.58"
-      />
-      <path
-        d="M -3.2 -1.4
-           C -7.2 1.5 -8.4 6.6 -6.6 10.8
-           C -5.0 14.2 -0.8 15.2 3.4 14.3
-           C 7.2 13.5 8.8 10.2 8.0 5.8
-           C 7.3 2.2 5.2 0.0 3.2 -1.4"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(2.7)"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <!-- Tucked thumb & knuckle curl line -->
-      <path
-        d="M 2.4 4.4 C 5.6 5.4 6.0 9.0 2.8 10.0 C 0.4 10.6 -1.8 9.8 -2.8 8.5"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(2.0)"
-        stroke-linecap="round"
-      />
-    }
+          @case ('fist') {
+            <!-- Clean compact doodle fist -->
+            <path
+              d="M -2.2 -0.8
+                 C -4.9 1.1 -5.7 4.6 -4.5 7.5
+                 C -3.4 9.8 -0.5 10.5 2.4 9.9
+                 C 5.0 9.3 6.1 7.0 5.5 4.0
+                 C 5.0 1.5 3.5 0.0 2.2 -0.8 Z"
+              [attr.fill]="effectiveColorBase()"
+              [attr.stroke]="effectiveStrokeColor()"
+              [attr.stroke-width]="sw(2.4)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M 1.6 3.0 C 3.8 3.7 4.1 6.2 1.9 6.9 C 0.2 7.3 -1.2 6.7 -1.9 5.8"
+              fill="none"
+              [attr.stroke]="effectiveStrokeColor()"
+              [attr.stroke-width]="sw(1.7)"
+              stroke-linecap="round"
+            />
+          }
 
-    @case ('point') {
-      <!-- Clean index-finger point for storytelling & callouts -->
-      <path
-        d="M -3.1 -1.4
-           C -7.2 1.6 -8.4 6.8 -6.6 11.0
-           C -5.2 13.8 -2.0 14.5 0.8 13.8
-           L 1.3 19.2 C 1.6 22.2 5.8 22.2 6.0 19.0
-           L 6.1 11.6
-           C 8.2 10.6 9.1 8.0 8.0 5.0
-           C 7.0 2.0 4.9 0.0 3.1 -1.4 Z"
-        [attr.fill]="effectiveColorBase()"
-      />
-      <path
-        d="M -3.0 -1.2 C -6.8 1.8 -7.9 6.8 -6.3 10.8 C -5.0 13.4 -2.2 14.1 0.4 13.6 C -1.8 11.2 -2.8 7.2 -2.2 3.2 C -1.8 0.8 -1.1 -0.3 -0.5 -1.2 Z"
-        [attr.fill]="effectiveColorShade()"
-        opacity="0.56"
-      />
-      <path
-        d="M -3.1 -1.4
-           C -7.2 1.6 -8.4 6.8 -6.6 11.0
-           C -5.2 13.8 -2.0 14.5 0.8 13.8
-           L 1.3 19.2 C 1.6 22.2 5.8 22.2 6.0 19.0
-           L 6.1 11.6
-           C 8.2 10.6 9.1 8.0 8.0 5.0
-           C 7.0 2.0 4.9 0.0 3.1 -1.4"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(2.6)"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M 2.8 5.6 Q 5.0 8.2 6.0 11.2"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(1.9)"
-        stroke-linecap="round"
-      />
-    }
+          @case ('point') {
+            <!-- Sleek pointing index hand -->
+            <path
+              d="M -2.1 -0.8
+                 C -4.8 1.2 -5.6 4.7 -4.4 7.6
+                 C -3.5 9.5 -1.3 10.0 0.6 9.5
+                 L 0.9 13.4 C 1.1 15.4 4.0 15.4 4.1 13.2
+                 L 4.2 8.0
+                 C 5.6 7.3 6.2 5.5 5.5 3.4
+                 C 4.8 1.4 3.3 0.0 2.1 -0.8 Z"
+              [attr.fill]="effectiveColorBase()"
+              [attr.stroke]="effectiveStrokeColor()"
+              [attr.stroke-width]="sw(2.3)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          }
 
-    @case ('thumbsUp') {
-      <!-- Expressive thumbs-up gesture -->
-      <path
-        d="M -3.1 -1.4
-           C -7.0 1.6 -8.2 7.0 -6.4 11.2
-           C -4.8 14.4 -0.4 15.0 3.6 13.8
-           C 6.6 12.8 7.6 9.8 6.8 7.2
-           C 9.6 7.4 12.8 6.4 13.2 3.8
-           C 13.6 1.2 10.5 0.2 7.4 1.3
-           C 5.6 1.8 4.2 0.0 3.1 -1.4 Z"
-        [attr.fill]="effectiveColorBase()"
-      />
-      <path
-        d="M -3.0 -1.2 C -6.6 1.8 -7.7 7.0 -6.1 11.0 C -4.6 13.8 -1.2 14.4 1.8 13.8 C -1.4 11.8 -2.8 7.8 -2.2 3.5 C -1.8 1.0 -1.0 -0.2 -0.5 -1.2 Z"
-        [attr.fill]="effectiveColorShade()"
-        opacity="0.56"
-      />
-      <path
-        d="M -3.1 -1.4
-           C -7.0 1.6 -8.2 7.0 -6.4 11.2
-           C -4.8 14.4 -0.4 15.0 3.6 13.8
-           C 6.6 12.8 7.6 9.8 6.8 7.2
-           C 9.6 7.4 12.8 6.4 13.2 3.8
-           C 13.6 1.2 10.5 0.2 7.4 1.3
-           C 5.6 1.8 4.2 0.0 3.1 -1.4"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(2.6)"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M -1.8 8.8 Q 1.6 9.6 4.4 8.2"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(1.8)"
-        stroke-linecap="round"
-        opacity="0.8"
-      />
-    }
+          @case ('thumbsUp') {
+            <!-- Sleek doodle thumbs-up -->
+            <path
+              d="M -2.1 -0.8
+                 C -4.7 1.2 -5.5 4.8 -4.3 7.7
+                 C -3.2 10.0 -0.2 10.4 2.5 9.5
+                 C 4.5 8.8 5.2 6.8 4.6 5.0
+                 C 6.6 5.1 8.9 4.4 9.2 2.6
+                 C 9.5 0.8 7.3 0.1 5.1 0.9
+                 C 3.8 1.2 2.8 0.0 2.1 -0.8 Z"
+              [attr.fill]="effectiveColorBase()"
+              [attr.stroke]="effectiveStrokeColor()"
+              [attr.stroke-width]="sw(2.3)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          }
 
-    @default {
-      <!-- 'relaxed': Natural half-curled resting/walking side hand with forward thumb -->
-      <path
-        d="M -3.1 -1.4
-           C -6.3 2.2 -7.5 8.2 -6.2 14.0
-           C -5.1 18.6 -2.0 21.0 1.4 20.6
-           C 4.4 20.2 5.8 17.6 5.3 14.4
-           C 7.7 14.2 8.9 11.6 8.1 8.2
-           C 7.3 4.4 5.2 1.2 3.1 -1.4 Z"
-        [attr.fill]="effectiveColorBase()"
-      />
-      <path
-        d="M -3.0 -1.2 C -6.0 2.6 -7.0 8.4 -5.8 13.8 C -4.8 17.8 -2.3 20.0 0.5 20.0 C -2.2 17.2 -3.2 12.0 -2.4 6.2 C -1.8 2.6 -1.2 0.4 -0.5 -1.2 Z"
-        [attr.fill]="effectiveColorShade()"
-        opacity="0.58"
-      />
-      <path
-        d="M -3.1 -1.4
-           C -6.3 2.2 -7.5 8.2 -6.2 14.0
-           C -5.1 18.6 -2.0 21.0 1.4 20.6
-           C 4.4 20.2 5.8 17.6 5.3 14.4
-           C 7.7 14.2 8.9 11.6 8.1 8.2
-           C 7.3 4.4 5.2 1.2 3.1 -1.4"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(2.7)"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <!-- Resting thumb overlap & soft inner finger curl crease -->
-      <path
-        d="M 2.5 6.8 C 3.8 9.8 4.5 12.4 5.2 14.3"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(2.0)"
-        stroke-linecap="round"
-      />
-      <path
-        d="M -2.2 14.4 C -1.4 17.2 -0.3 19.0 0.9 20.1"
-        fill="none"
-        [attr.stroke]="effectiveStrokeColor()"
-        [attr.stroke-width]="sw(1.8)"
-        stroke-linecap="round"
-        opacity="0.82"
-      />
-    }
-  }
+          @default {
+            <!-- 'relaxed': Minimalist expressive sketch hand matching reference image (improved with refined taper & thumb) -->
+            <path
+              d="M -1.8 -0.6
+                 C -3.6 2.2 -4.2 6.4 -3.2 10.4
+                 C -2.5 13.0 -0.4 13.8 1.2 12.8
+                 C 2.4 12.0 2.8 9.8 2.6 7.8
+                 C 4.4 8.6 6.4 8.6 7.0 7.0
+                 C 7.5 5.4 5.8 3.6 3.8 2.0
+                 C 2.8 1.0 2.2 0.0 1.8 -0.6 Z"
+              [attr.fill]="effectiveColorBase()"
+              [attr.stroke]="effectiveStrokeColor()"
+              [attr.stroke-width]="sw(2.4)"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          }
+        }
       </ng-template>
     </svg>
   </div>

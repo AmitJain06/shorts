@@ -181,12 +181,12 @@
 }
 
 .anim-idle #arm-left-anim {
-  transform-origin: 162px 218px;
+  transform-origin: 198px 206px;
   animation: idleArmDriftL calc(3.2s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-idle #arm-right-anim {
-  transform-origin: 238px 218px;
+  transform-origin: 202px 206px;
   animation: idleArmDriftR calc(3.2s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
@@ -202,42 +202,42 @@
 }
 
 .anim-walk #leg-left-anim {
-  transform-origin: 176px 310px;
+  transform-origin: 185px 294px;
   animation: walkLegL calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #leg-left-knee-anim {
-  transform-origin: 176px 356px;
+  transform-origin: 183px 350px;
   animation: walkKneeL calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #leg-right-anim {
-  transform-origin: 224px 310px;
+  transform-origin: 215px 294px;
   animation: walkLegR calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #leg-right-knee-anim {
-  transform-origin: 224px 356px;
+  transform-origin: 217px 350px;
   animation: walkKneeR calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #arm-left-anim {
-  transform-origin: 162px 218px;
+  transform-origin: 198px 206px;
   animation: walkArmL calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #arm-left-elbow-anim {
-  transform-origin: 148px 258px;
+  transform-origin: 176px 248px;
   animation: walkElbowL calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #arm-right-anim {
-  transform-origin: 238px 218px;
+  transform-origin: 202px 206px;
   animation: walkArmR calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #arm-right-elbow-anim {
-  transform-origin: 252px 258px;
+  transform-origin: 224px 248px;
   animation: walkElbowR calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 

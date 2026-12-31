@@ -136,24 +136,24 @@ export const DOODLE_POSE_PRESETS: Record<DoodlePoseName, DoodlePosePreset> = {
   waving: {
     torsoLean: -2,
     headTilt: -4,
-    armL: 4,
-    elbowL: -8,
-    armR: -120,
-    elbowR: -26,
+    armL: 2,
+    elbowL: -6,
+    armR: -106,
+    elbowR: -20,
     wristR: -8,
-    legL: 2,
-    legR: -3,
+    legL: 4,
+    legR: -5,
     label: 'Waving',
   },
   hips: {
     torsoLean: -2,
     headTilt: -3,
-    armL: 34,
-    elbowL: -82,
-    wristL: -14,
-    armR: -34,
-    elbowR: 82,
-    wristR: 14,
+    armL: 28,
+    elbowL: -84,
+    wristL: -10,
+    armR: -28,
+    elbowR: 84,
+    wristR: 10,
     legL: 6,
     legR: -6,
     label: 'Hands on Hips',
@@ -161,51 +161,51 @@ export const DOODLE_POSE_PRESETS: Record<DoodlePoseName, DoodlePosePreset> = {
   cheering: {
     torsoLean: -3,
     headTilt: -6,
-    armL: 132,
-    elbowL: -16,
-    armR: -132,
-    elbowR: 16,
+    armL: 108,
+    elbowL: 14,
+    armR: -108,
+    elbowR: -14,
     legL: 8,
     legR: -8,
     label: 'Cheering',
   },
   walking: {
-    torsoLean: 4,
+    torsoLean: 3,
     headTilt: -2,
-    armL: 18,
-    elbowL: -12,
-    armR: -18,
-    elbowR: -22,
-    legL: -20,
-    kneeL: 6,
-    ankleL: -10,
-    legR: 20,
-    kneeR: 14,
-    ankleR: 12,
+    armL: 8,
+    elbowL: -10,
+    armR: -12,
+    elbowR: -20,
+    legL: 18,
+    kneeL: 18,
+    ankleL: 14,
+    legR: -22,
+    kneeR: 6,
+    ankleR: -12,
     label: 'Walking',
   },
   jumping: {
     torsoLean: -2,
     headTilt: -5,
-    armL: 122,
-    elbowL: -14,
-    armR: -122,
-    elbowR: 14,
-    legL: -14,
-    kneeL: 22,
+    armL: 102,
+    elbowL: 12,
+    armR: -102,
+    elbowR: -12,
+    legL: -16,
+    kneeL: 24,
     ankleL: 14,
-    legR: 10,
-    kneeR: 26,
+    legR: 12,
+    kneeR: 28,
     ankleR: 14,
     label: 'Jumping',
   },
   sad: {
     torsoLean: 6,
     headTilt: 10,
-    armL: -4,
-    elbowL: -10,
-    armR: -6,
-    elbowR: -12,
+    armL: -10,
+    elbowL: -8,
+    armR: 10,
+    elbowR: -10,
     legL: 2,
     kneeL: 4,
     legR: 0,
@@ -215,10 +215,10 @@ export const DOODLE_POSE_PRESETS: Record<DoodlePoseName, DoodlePosePreset> = {
   grief: {
     torsoLean: 9,
     headTilt: 13,
-    armL: 12,
-    elbowL: -36,
+    armL: 14,
+    elbowL: 42,
     armR: -14,
-    elbowR: 38,
+    elbowR: -42,
     legL: 3,
     kneeL: 6,
     legR: -2,
@@ -228,12 +228,12 @@ export const DOODLE_POSE_PRESETS: Record<DoodlePoseName, DoodlePosePreset> = {
   cryingHandsUp: {
     torsoLean: 7,
     headTilt: 9,
-    armL: 36,
-    elbowL: -130,
-    wristL: -10,
-    armR: -40,
-    elbowR: 130,
-    wristR: 10,
+    armL: 50,
+    elbowL: 130,
+    wristL: 8,
+    armR: -50,
+    elbowR: -130,
+    wristR: -8,
     legL: 3,
     kneeL: 5,
     legR: -2,
@@ -243,11 +243,11 @@ export const DOODLE_POSE_PRESETS: Record<DoodlePoseName, DoodlePosePreset> = {
   thinking: {
     torsoLean: 2,
     headTilt: -5,
-    armL: 28,
-    elbowL: -78,
-    armR: -42,
-    elbowR: 124,
-    wristR: 8,
+    armL: 26,
+    elbowL: -82,
+    armR: -52,
+    elbowR: -126,
+    wristR: -6,
     legL: 3,
     legR: -4,
     label: 'Thinking',
@@ -446,37 +446,37 @@ export class DoodleCharacterComponent implements OnDestroy {
 
   protected readonly spineTransform = computed(
     () =>
-      `rotate(${this.activeScriptFrame()?.state.joints.torsoLean ?? this.torsoLean()} 200 306)`,
+      `rotate(${this.activeScriptFrame()?.state.joints.torsoLean ?? this.torsoLean()} 200 294)`,
   );
   protected readonly headTransform = computed(
     () =>
-      `rotate(${this.activeScriptFrame()?.state.joints.headTilt ?? this.headTilt()} 200 206)`,
+      `rotate(${this.activeScriptFrame()?.state.joints.headTilt ?? this.headTilt()} 200 199)`,
   );
 
   protected readonly armLTransform = computed(
     () =>
-      `rotate(${this.effectiveArmL()} 162 218)`,
+      `rotate(${this.effectiveArmL()} 198 206)`,
   );
   protected readonly elbowLTransform = computed(
     () =>
-      `rotate(${this.effectiveElbowL()} 148 258)`,
+      `rotate(${this.effectiveElbowL()} 176 248)`,
   );
   protected readonly wristLTransform = computed(
     () =>
-      `rotate(${this.activeScriptFrame()?.state.joints.wristL ?? this.wristL()} 152 294)`,
+      `rotate(${this.activeScriptFrame()?.state.joints.wristL ?? this.wristL()} 164 284)`,
   );
 
   protected readonly armRTransform = computed(
     () =>
-      `rotate(${this.effectiveArmR()} 238 218)`,
+      `rotate(${this.effectiveArmR()} 202 206)`,
   );
   protected readonly elbowRTransform = computed(
     () =>
-      `rotate(${this.effectiveElbowR()} 252 258)`,
+      `rotate(${this.effectiveElbowR()} 224 248)`,
   );
   protected readonly wristRTransform = computed(
     () =>
-      `rotate(${this.activeScriptFrame()?.state.joints.wristR ?? this.wristR()} 248 294)`,
+      `rotate(${this.activeScriptFrame()?.state.joints.wristR ?? this.wristR()} 236 284)`,
   );
 
   private readonly effectiveArmL = computed(
@@ -509,19 +509,19 @@ export class DoodleCharacterComponent implements OnDestroy {
   });
 
   protected readonly handLInnerTransform = computed(() => {
-    // Supinate left hand when raised high outward (> 75 deg) so thumb faces inward toward head
-    const flip = this.effectiveArmL() > 75;
+    // Align flush with left forearm (+18 deg) and supinate when raised high or folded up to cheek
+    const flip = this.effectiveArmL() > 75 || this.effectiveElbowL() > 95;
     return flip
-      ? 'translate(152, 294) rotate(-8) scale(-1, 1)'
-      : 'translate(152, 294) rotate(-8)';
+      ? 'translate(164, 284) rotate(18) scale(-1, 1)'
+      : 'translate(164, 284) rotate(18)';
   });
 
   protected readonly handRInnerTransform = computed(() => {
-    // Supinate right hand when forearm bends inward across waist/chest/cheek (> 45 deg)
+    // Align flush with right forearm (-18 deg) and supinate when folded inward onto waist or cheek
     const flip = this.effectiveElbowR() > 45;
     return flip
-      ? 'translate(248, 294) rotate(8) scale(-1, 1)'
-      : 'translate(248, 294) rotate(8)';
+      ? 'translate(236, 284) rotate(-18) scale(-1, 1)'
+      : 'translate(236, 284) rotate(-18)';
   });
 
   private resolveAutoHand(side: 'left' | 'right'): ResolvedDoodleHandPose {
@@ -538,16 +538,13 @@ export class DoodleCharacterComponent implements OnDestroy {
     if (action === 'run') {
       return 'fist';
     }
-    // High raised arms -> open cheering/waving palm
-    if ((side === 'left' && arm > 95) || (side === 'right' && arm < -95)) {
+    if ((side === 'left' && arm > 85) || (side === 'right' && arm < -85)) {
       return 'open';
     }
-    // Sharply folded elbows toward face/chin -> soft cupped hand
-    if ((side === 'left' && elbow < -105) || (side === 'right' && elbow > 105)) {
+    if (Math.abs(elbow) > 105) {
       return 'cup';
     }
-    // Medium inward elbow bend onto waist -> neat fist on hips
-    if ((side === 'left' && arm > 22 && elbow < -65) || (side === 'right' && arm < -22 && elbow > 65)) {
+    if ((side === 'left' && arm > 18 && elbow < -65) || (side === 'right' && arm < -18 && elbow > 65)) {
       return 'fist';
     }
     return 'relaxed';
@@ -555,28 +552,28 @@ export class DoodleCharacterComponent implements OnDestroy {
 
   protected readonly legLTransform = computed(
     () =>
-      `rotate(${this.activeScriptFrame()?.state.joints.legL ?? this.legL()} 176 310)`,
+      `rotate(${this.activeScriptFrame()?.state.joints.legL ?? this.legL()} 185 294)`,
   );
   protected readonly kneeLTransform = computed(
     () =>
-      `rotate(${this.activeScriptFrame()?.state.joints.kneeL ?? this.kneeL()} 176 356)`,
+      `rotate(${this.activeScriptFrame()?.state.joints.kneeL ?? this.kneeL()} 183 350)`,
   );
   protected readonly ankleLTransform = computed(
     () =>
-      `rotate(${this.activeScriptFrame()?.state.joints.ankleL ?? this.ankleL()} 176 400)`,
+      `rotate(${this.activeScriptFrame()?.state.joints.ankleL ?? this.ankleL()} 183 402)`,
   );
 
   protected readonly legRTransform = computed(
     () =>
-      `rotate(${this.activeScriptFrame()?.state.joints.legR ?? this.legR()} 224 310)`,
+      `rotate(${this.activeScriptFrame()?.state.joints.legR ?? this.legR()} 215 294)`,
   );
   protected readonly kneeRTransform = computed(
     () =>
-      `rotate(${this.activeScriptFrame()?.state.joints.kneeR ?? this.kneeR()} 224 356)`,
+      `rotate(${this.activeScriptFrame()?.state.joints.kneeR ?? this.kneeR()} 217 350)`,
   );
   protected readonly ankleRTransform = computed(
     () =>
-      `rotate(${this.activeScriptFrame()?.state.joints.ankleR ?? this.ankleR()} 224 400)`,
+      `rotate(${this.activeScriptFrame()?.state.joints.ankleR ?? this.ankleR()} 217 402)`,
   );
 
   protected readonly gazeTransform = computed(() => {
