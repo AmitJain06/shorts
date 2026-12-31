@@ -111,6 +111,10 @@
               [animation]="evaluated().animation"
               [handL]="handPose()"
               [handR]="handPose()"
+              [propL]="propL()"
+              [propR]="propR()"
+              [propText]="propText()"
+              [headEffect]="headEffect()"
               [armL]="evaluated().armL"
               [elbowL]="evaluated().elbowL"
               [wristL]="evaluated().wristL"
@@ -470,6 +474,63 @@
                 (click)="handPose.set(hp.id)"
               >
                 {{ hp.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Story Props (Right &amp; Left Hand)</h3>
+          <div class="mini-label" style="margin-bottom: 6px">Right Hand Prop</div>
+          <div class="wrap-chips">
+            @for (pr of propOptions; track pr.id) {
+              <button
+                type="button"
+                class="chip-btn"
+                [class.active]="propR() === pr.id"
+                (click)="propR.set(pr.id)"
+              >
+                {{ pr.label }}
+              </button>
+            }
+          </div>
+
+          <div class="mini-label" style="margin-bottom: 6px">Left Hand Prop</div>
+          <div class="wrap-chips">
+            @for (pr of propOptions; track pr.id) {
+              <button
+                type="button"
+                class="chip-btn"
+                [class.active]="propL() === pr.id"
+                (click)="propL.set(pr.id)"
+              >
+                {{ pr.label }}
+              </button>
+            }
+          </div>
+
+          @if (propL() === 'placard' || propR() === 'placard') {
+            <input
+              type="text"
+              class="text-input"
+              placeholder="Placard label (e.g. MAX = 49)"
+              [value]="propText()"
+              (input)="propText.set($any($event.target).value)"
+            />
+          }
+        </div>
+
+        <div class="panel-section">
+          <h3>Head Reaction Effect</h3>
+          <div class="wrap-chips">
+            @for (he of headEffects; track he.id) {
+              <button
+                type="button"
+                class="chip-btn"
+                [class.active]="headEffect() === he.id"
+                (click)="headEffect.set(he.id)"
+              >
+                {{ he.label }}
               </button>
             }
           </div>

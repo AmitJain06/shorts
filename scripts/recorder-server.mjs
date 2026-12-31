@@ -42,7 +42,15 @@ function readJsonBody(req) {
   });
 }
 
-function encodeFramesWithFfmpeg({ fps, outputPath, targetWidth, targetHeight, onReady }) {
+function encodeFramesWithFfmpeg({
+  fps,
+  outputPath,
+  targetWidth,
+  targetHeight,
+  resolvedAudioPath,
+  durationSec,
+  onReady,
+}) {
   return new Promise((resolve, reject) => {
     const scaleFilter =
       targetWidth && targetHeight
@@ -59,6 +67,13 @@ function encodeFramesWithFfmpeg({ fps, outputPath, targetWidth, targetHeight, on
       String(fps),
       '-i',
       '-',
+    ];
+
+    if (resolvedAudioPath) {
+      args.push('-i', resolvedAudioPath);
+    }
+
+    args.push(
       '-vf',
       scaleFilter,
       '-c:v',
@@ -66,13 +81,23 @@ function encodeFramesWithFfmpeg({ fps, outputPath, targetWidth, targetHeight, on
       '-preset',
       'medium',
       '-crf',
-      '12',
+      '14',
       '-pix_fmt',
       'yuv420p',
-      '-movflags',
-      '+faststart',
-      outputPath,
-    ];
+    );
+
+    if (resolvedAudioPath) {
+      args.push(
+        '-c:a',
+        'aac',
+        '-b:a',
+        '192k',
+        '-t',
+        String(durationSec),
+      );
+    }
+
+    args.push('-movflags', '+faststart', outputPath);
 
     const ff = spawn('ffmpeg', args, { stdio: ['pipe', 'ignore', 'pipe'] });
     let stderr = '';
@@ -100,10 +125,35 @@ function encodeFramesWithFfmpeg({ fps, outputPath, targetWidth, targetHeight, on
   });
 }
 
-async function recordArea({ url, viewport, clip, fps, durationSec }) {
+async function recordArea({
+  url,
+  viewport,
+  clip,
+  fps,
+  durationSec,
+  ratio,
+  audioPath,
+}) {
   const safeFps = ALLOWED_FPS.has(Number(fps)) ? Number(fps) : 30;
-  const safeDuration = Math.min(30, Math.max(1, Number(durationSec) || 6));
+  // Support 1-minute to 4-minute YouTube Shorts (up to 240s)
+  const safeDuration = Math.min(240, Math.max(1, Number(durationSec) || 6));
   const totalFrames = Math.round(safeFps * safeDuration);
+
+  let resolvedAudioPath = null;
+  if (typeof audioPath === 'string' && audioPath.trim()) {
+    const workspaceRoot = path.resolve(process.cwd());
+    const candidate = path.resolve(workspaceRoot, audioPath.trim());
+    if (
+      !candidate.startsWith(workspaceRoot + path.sep) &&
+      candidate !== workspaceRoot
+    ) {
+      throw new Error('audioPath must be inside the project workspace.');
+    }
+    if (!fs.existsSync(candidate)) {
+      throw new Error(`Audio file not found: ${audioPath}`);
+    }
+    resolvedAudioPath = candidate;
+  }
 
   const safeViewport = {
     width: Math.max(320, Math.round(Number(viewport?.width) || 1280)),
@@ -114,16 +164,16 @@ async function recordArea({ url, viewport, clip, fps, durationSec }) {
     x: Math.max(0, Math.round(Number(clip?.x) || 0)),
     y: Math.max(0, Math.round(Number(clip?.y) || 0)),
     width: Math.max(18, Math.round(Number(clip?.width) || 360)),
-    height: Math.max(28, Math.round(Number(clip?.height) || 560)),
+    height: Math.max(28, Math.round(Number(clip?.height) || 640)),
   };
 
   // Clamp clip inside viewport
   safeClip.width = Math.min(safeClip.width, safeViewport.width - safeClip.x);
   safeClip.height = Math.min(safeClip.height, safeViewport.height - safeClip.y);
 
-  // Render at high DPI so the cropped 9:14 area has >= 1080px width crispness
+  // Render at high DPI so the cropped 9:16 (1080x1920) or 9:14 (1080x1680) area is razor sharp
   const targetWidth = 1080;
-  const targetHeight = 1680;
+  const targetHeight = ratio === '9:14' ? 1680 : 1920;
   const deviceScaleFactor = Math.min(
     4,
     Math.max(2, Math.ceil(targetWidth / safeClip.width)),
@@ -155,7 +205,10 @@ async function recordArea({ url, viewport, clip, fps, durationSec }) {
       outputPath,
       targetWidth,
       targetHeight,
+      resolvedAudioPath,
+      durationSec: safeDuration,
       onReady: async (stdin) => {
+        const logInterval = Math.max(30, Math.round(totalFrames / 20));
         for (let frame = 0; frame < totalFrames; frame++) {
           const timeMs = (frame / safeFps) * 1000;
 
@@ -176,6 +229,13 @@ async function recordArea({ url, viewport, clip, fps, durationSec }) {
 
           if (!stdin.write(pngBuffer)) {
             await new Promise((r) => stdin.once('drain', r));
+          }
+
+          if ((frame + 1) % logInterval === 0 || frame + 1 === totalFrames) {
+            const pct = (((frame + 1) / totalFrames) * 100).toFixed(0);
+            console.log(
+              `[recorder] Progress: ${frame + 1}/${totalFrames} frames (${pct}%)`,
+            );
           }
         }
         stdin.end();

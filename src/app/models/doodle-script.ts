@@ -4,10 +4,12 @@ import {
   DoodleEmblem,
   DoodleExpression,
   DoodleHandPose,
+  DoodleHeadEffect,
   DoodleJointAngles,
   DoodleJointKey,
   DoodleLimbKey,
   DoodlePoseName,
+  DoodlePropType,
 } from '../components/doodle-character/doodle-character';
 
 export type StageBackground = 'warm' | 'white' | 'grid' | 'dark' | 'stage';
@@ -91,6 +93,12 @@ export interface DoodleScenePatch {
   hands?: DoodleHandPose | { left?: DoodleHandPose; right?: DoodleHandPose };
   handL?: DoodleHandPose;
   handR?: DoodleHandPose;
+  /** Hand-held props for storytelling ('pointer-wand', 'water-bucket', 'sign-L', etc.) */
+  propL?: DoodlePropType;
+  propR?: DoodlePropType;
+  propText?: string;
+  /** Crown reaction effect ('lightbulb', 'sweat', 'question', 'exclamation', 'sparkles') */
+  headEffect?: DoodleHeadEffect;
   emblem?: DoodleEmblem;
   strokeScale?: number;
   colors?: Partial<DoodleCharacterColors>;
@@ -186,6 +194,10 @@ export interface EvaluatedSceneState {
   tearPhase: number;
   handL: DoodleHandPose;
   handR: DoodleHandPose;
+  propL: DoodlePropType;
+  propR: DoodlePropType;
+  propText: string;
+  headEffect: DoodleHeadEffect;
   emblem: DoodleEmblem;
   strokeScale: number;
   colors: DoodleCharacterColors;
@@ -775,6 +787,10 @@ export function evaluateSceneFrame(
       ? scene.start.hands
       : scene.start.hands?.right) ??
     'auto';
+  let propL: DoodlePropType = scene.start.propL ?? 'none';
+  let propR: DoodlePropType = scene.start.propR ?? 'none';
+  let propText: string = scene.start.propText ?? 'MAX = 49';
+  let headEffect: DoodleHeadEffect = scene.start.headEffect ?? 'none';
   let emblem: DoodleEmblem = scene.start.emblem ?? defaults?.emblem ?? 'heart';
   let colors: DoodleCharacterColors = {
     ...DEFAULT_COLORS,
@@ -859,6 +875,10 @@ export function evaluateSceneFrame(
       }
       if (patch.handL !== undefined) handL = patch.handL;
       if (patch.handR !== undefined) handR = patch.handR;
+      if (patch.propL !== undefined) propL = patch.propL;
+      if (patch.propR !== undefined) propR = patch.propR;
+      if (patch.propText !== undefined) propText = patch.propText;
+      if (patch.headEffect !== undefined) headEffect = patch.headEffect;
       if (patch.emblem !== undefined) emblem = patch.emblem;
       if (patch.colors) colors = { ...colors, ...patch.colors };
       if (patch.background !== undefined) background = patch.background;
@@ -952,6 +972,10 @@ export function evaluateSceneFrame(
     tearPhase,
     handL,
     handR,
+    propL,
+    propR,
+    propText,
+    headEffect,
     emblem,
     strokeScale,
     colors,

@@ -1,140 +1,287 @@
 <div class="yt-short-page" [class.record-mode]="isRecordMode()">
   <header class="top-bar">
     <div class="brand">
-      <span class="ratio-pill">9:14</span>
-      <span class="brand-title">YouTube Shorts Animation Stage</span>
+      <button
+        type="button"
+        class="ratio-pill"
+        title="Toggle 9:16 (YT Short) / 9:14 aspect ratio"
+        (click)="toggleRatio()"
+      >
+        {{ ratio() }}
+      </button>
+      <span class="brand-title">
+        LC #11 &bull; Container With Most Water ({{ formatClock(totalDurationSec) }})
+      </span>
     </div>
 
     <div class="controls">
-      <button type="button" class="ctrl-btn" (click)="togglePlay()">
+      <a routerLink="/scene" class="ctrl-btn nav-link">Scene Studio</a>
+
+      <button type="button" class="ctrl-btn primary-ctrl" (click)="togglePlay()">
         {{ isPlaying() ? 'Pause' : 'Play' }}
       </button>
       <button type="button" class="ctrl-btn" (click)="restart()">
         Restart
       </button>
+
+      @for (spd of speedOptions; track spd) {
+        <button
+          type="button"
+          class="ctrl-btn speed-btn"
+          [class.active]="playbackSpeed() === spd"
+          (click)="setSpeed(spd)"
+        >
+          {{ spd }}x
+        </button>
+      }
+
+      <button
+        type="button"
+        class="ctrl-btn"
+        [class.active]="voiceEnabled()"
+        (click)="toggleVoice()"
+      >
+        {{ voiceEnabled() ? 'Voice: On' : 'Voice: Off' }}
+      </button>
+
+      <button
+        type="button"
+        class="ctrl-btn"
+        [class.active]="theme() === 'dark'"
+        (click)="toggleTheme()"
+      >
+        {{ theme() === 'paper' ? 'Paper Theme' : 'Dark Theme' }}
+      </button>
+
       <button
         type="button"
         class="ctrl-btn"
         [class.active]="showShortsUi()"
         (click)="toggleShortsUi()"
       >
-        {{ showShortsUi() ? 'Hide YT UI' : 'Show YT UI' }}
+        {{ showShortsUi() ? 'Hide YT UI' : 'YT UI' }}
       </button>
+
       <button
         type="button"
         class="ctrl-btn record-toggle"
         [class.active]="selectionActive()"
         (click)="toggleSelectionMode()"
       >
-        {{ selectionActive() ? 'Close 9:14 Selector' : 'Select Area (9:14)' }}
+        {{ selectionActive() ? 'Close Recorder' : 'Record MP4' }}
       </button>
     </div>
   </header>
 
   <main class="stage-area">
+    @let st = stage();
     <section
       #shortFrame
       class="short-frame"
+      [class.theme-paper]="theme() === 'paper'"
+      [class.theme-dark]="theme() === 'dark'"
+      [class.ratio-9-16]="ratio() === '9:16'"
+      [class.ratio-9-14]="ratio() === '9:14'"
       [class.paused]="!isPlaying()"
-      [style.--scene-accent]="activeScene().accent"
-      aria-label="YouTube Short 9:14 animation canvas"
+      [style.--scene-accent]="st.act.accent"
+      aria-label="YouTube Short Container With Most Water animation canvas"
     >
-      <!-- Top segmented progress bar -->
-      <div class="progress-segments" aria-hidden="true">
-        @for (scene of scenes; track scene.id; let idx = $index) {
-          <div class="segment-track">
-            <div
-              class="segment-fill"
-              [style.width.%]="
-                idx < activeSceneIndex()
-                  ? 100
-                  : idx === activeSceneIndex()
-                    ? progress()
-                    : 0
-              "
-            ></div>
+      <!-- Subtle Notebook Grid / Glow Backdrop -->
+      <div class="doodle-bg" aria-hidden="true">
+        <div class="paper-grid"></div>
+      </div>
+
+      <!-- 1. Top Segmented Act Progress + Chapter Header -->
+      <div class="frame-top-bar">
+        <div class="progress-segments" aria-hidden="true">
+          @for (act of acts; track act.id) {
+            <div class="segment-track">
+              <div
+                class="segment-fill"
+                [style.width.%]="actProgressPct(act)"
+              ></div>
+            </div>
+          }
+        </div>
+
+        <div class="chapter-strip">
+          <span class="act-pill">{{ st.act.badge }}</span>
+          <span class="act-title">{{ st.act.title }}</span>
+          <span class="clock-tag">
+            {{ formatClock(st.timeSec) }} / {{ formatClock(st.totalDurationSec) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- 2. Upper Context Zone: Formula/Scoreboard OR 10-Line Code Card -->
+      <div class="upper-zone">
+        @if (st.upperView === 'code') {
+          <app-doodle-code-card [activeLines]="st.codeLines" />
+        } @else {
+          <app-doodle-formula-board
+            [mode]="st.boardMode"
+            [brutePairsLabel]="st.brutePairsLabel"
+            [scoreboard]="st.scoreboard"
+            [theme]="theme()"
+          />
+        }
+      </div>
+
+      <!-- 3. Hero Visualizer Zone: Water Tank + Array Pointer Tape -->
+      <div
+        class="hero-viz-zone"
+        [class.compact-for-code]="st.upperView === 'code'"
+      >
+        <app-doodle-water-container
+          [heights]="heights"
+          [barRevealProgress]="st.barRevealProgress"
+          [leftIdx]="st.leftIdx"
+          [rightIdx]="st.rightIdx"
+          [waterFillProgress]="st.waterFillProgress"
+          [wavePhase]="st.wavePhase"
+          [slantMode]="st.slantMode"
+          [showBrackets]="st.showBrackets"
+          [bestContainer]="st.bestContainer"
+          [eliminatedIndices]="st.eliminatedIndices"
+          [scanPair]="st.scanPair"
+          [theme]="theme()"
+        />
+
+        @if (st.upperView !== 'code') {
+          <app-doodle-array-strip
+            [heights]="heights"
+            [leftIdx]="st.leftIdx"
+            [rightIdx]="st.rightIdx"
+            [eliminatedIndices]="st.eliminatedIndices"
+            [theme]="theme()"
+          />
+        }
+      </div>
+
+      <!-- 4. Grounded Doodle Actor Stage Floor (Narrator / L + Buddy R) -->
+      <div class="actors-floor-zone">
+        <div class="floor-horizon-line" aria-hidden="true"></div>
+
+        <!-- Primary Doodle Character (Narrator & Pointer L) -->
+        @let nf = st.narratorFrame.state;
+        <div
+          class="story-actor primary-actor"
+          [style.left.%]="nf.x"
+          [style.--actor-scale]="nf.scale"
+        >
+          @if (nf.speechText.trim()) {
+            <div class="actor-speech">{{ nf.speechText }}</div>
+          }
+          <div class="actor-shadow"></div>
+          <app-doodle-character
+            [animation]="'none'"
+            [expression]="nf.expression"
+            [emblem]="nf.emblem"
+            [handL]="nf.handL"
+            [handR]="nf.handR"
+            [propL]="nf.propL"
+            [propR]="nf.propR"
+            [propText]="nf.propText"
+            [headEffect]="nf.headEffect"
+            [torsoLean]="nf.joints.torsoLean"
+            [headTilt]="nf.joints.headTilt"
+            [bodyY]="nf.bodyY"
+            [squash]="nf.squash"
+            [lookX]="nf.lookX"
+            [lookY]="nf.lookY"
+            [blink]="nf.blink"
+            [tearPhase]="nf.tearPhase"
+            [armL]="nf.joints.armL"
+            [elbowL]="nf.joints.elbowL"
+            [wristL]="nf.joints.wristL"
+            [armR]="nf.joints.armR"
+            [elbowR]="nf.joints.elbowR"
+            [wristR]="nf.joints.wristR"
+            [legL]="nf.joints.legL"
+            [kneeL]="nf.joints.kneeL"
+            [ankleL]="nf.joints.ankleL"
+            [legR]="nf.joints.legR"
+            [kneeR]="nf.joints.kneeR"
+            [ankleR]="nf.joints.ankleR"
+            [flipX]="nf.flipX"
+            [strokeColor]="theme() === 'dark' ? '#f8fafc' : nf.colors.strokeColor"
+            [colorBase]="theme() === 'dark' ? '#334155' : nf.colors.colorBase"
+          />
+        </div>
+
+        <!-- Secondary Doodle Character (Pointer R Buddy in Act 5) -->
+        @if (st.buddyFrame; as bfWrap) {
+          @let bf = bfWrap.state;
+          <div
+            class="story-actor buddy-actor"
+            [style.left.%]="bf.x"
+            [style.--actor-scale]="bf.scale"
+          >
+            @if (bf.speechText.trim()) {
+              <div class="actor-speech buddy-speech">{{ bf.speechText }}</div>
+            }
+            <div class="actor-shadow"></div>
+            <app-doodle-character
+              [animation]="'none'"
+              [expression]="bf.expression"
+              [emblem]="bf.emblem"
+              [handL]="bf.handL"
+              [handR]="bf.handR"
+              [propL]="bf.propL"
+              [propR]="bf.propR"
+              [propText]="bf.propText"
+              [headEffect]="bf.headEffect"
+              [torsoLean]="bf.joints.torsoLean"
+              [headTilt]="bf.joints.headTilt"
+              [bodyY]="bf.bodyY"
+              [squash]="bf.squash"
+              [lookX]="bf.lookX"
+              [lookY]="bf.lookY"
+              [blink]="bf.blink"
+              [tearPhase]="bf.tearPhase"
+              [armL]="bf.joints.armL"
+              [elbowL]="bf.joints.elbowL"
+              [wristL]="bf.joints.wristL"
+              [armR]="bf.joints.armR"
+              [elbowR]="bf.joints.elbowR"
+              [wristR]="bf.joints.wristR"
+              [legL]="bf.joints.legL"
+              [kneeL]="bf.joints.kneeL"
+              [ankleL]="bf.joints.ankleL"
+              [legR]="bf.joints.legR"
+              [kneeR]="bf.joints.kneeR"
+              [ankleR]="bf.joints.ankleR"
+              [flipX]="bf.flipX"
+              [colorBase]="theme() === 'dark' ? '#1e293b' : bf.colors.colorBase"
+              [colorShade]="bf.colors.colorShade"
+              [colorBlush]="bf.colors.colorBlush"
+              [colorEmblem]="bf.colors.colorEmblem"
+              [strokeColor]="theme() === 'dark' ? '#f8fafc' : bf.colors.strokeColor"
+            />
           </div>
         }
       </div>
 
-      <!-- Animated background glow & doodle grid -->
-      <div class="doodle-bg" aria-hidden="true">
-        <div class="glow-orb orb-1"></div>
-        <div class="glow-orb orb-2"></div>
-        <div class="grid-overlay"></div>
+      <!-- 5. Kinetic Subtitle Safe Zone -->
+      <div class="caption-safe-zone" [class.with-yt-overlay]="showShortsUi()">
+        <app-doodle-caption-banner
+          [stepTag]="st.beat.stepTag"
+          [segments]="st.beat.captions"
+          [theme]="theme()"
+        />
       </div>
 
-      <!-- Animated SVG Doodle Canvas -->
-      <div class="animation-stage">
-        <svg
-          class="doodle-svg"
-          viewBox="0 0 360 420"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <circle
-            class="draw-circle"
-            cx="180"
-            cy="195"
-            r="108"
-            stroke="var(--scene-accent)"
-            stroke-width="4"
-            stroke-linecap="round"
-            stroke-dasharray="680"
-          />
-
-          <path
-            class="draw-wave"
-            d="M42 290 C 90 245, 130 335, 180 290 C 230 245, 270 335, 318 290"
-            stroke="#ffffff"
-            stroke-width="4"
-            stroke-linecap="round"
-            stroke-dasharray="420"
-          />
-
-          <path
-            class="draw-sparkle sparkle-left"
-            d="M78 104 L84 120 L100 126 L84 132 L78 148 L72 132 L56 126 L72 120 Z"
-            stroke="#fde047"
-            stroke-width="2.5"
-            stroke-linejoin="round"
-          />
-          <path
-            class="draw-sparkle sparkle-right"
-            d="M286 88 L291 100 L303 105 L291 110 L286 122 L281 110 L269 105 L281 100 Z"
-            stroke="#38bdf8"
-            stroke-width="2.5"
-            stroke-linejoin="round"
-          />
-
-          <path
-            class="draw-play"
-            d="M158 156 L220 195 L158 234 Z"
-            stroke="#ffffff"
-            stroke-width="4.5"
-            stroke-linejoin="round"
-            fill="color-mix(in srgb, var(--scene-accent) 28%, transparent)"
-          />
-        </svg>
-
-        <div class="caption-card" [attr.data-scene]="activeScene().id">
-          <span class="scene-badge">{{ activeScene().badge }}</span>
-          <h1 class="scene-title">{{ activeScene().title }}</h1>
-          <p class="scene-subtitle">{{ activeScene().subtitle }}</p>
-        </div>
-      </div>
-
+      <!-- Optional YouTube Shorts Preview Chrome -->
       @if (showShortsUi()) {
         <div class="shorts-overlay">
           <div class="shorts-meta">
             <div class="channel-row">
               <div class="avatar">DS</div>
-              <span class="handle">@doodlestudio</span>
+              <span class="handle">@doodledsa</span>
               <span class="sub-chip">Subscribe</span>
             </div>
             <p class="short-desc">
-              9:14 Vertical Animation Preview #shorts #animation
+              LeetCode 11: Container With Most Water in 2 Mins #shorts #leetcode #dsa
             </p>
           </div>
 
@@ -146,39 +293,53 @@
               (click)="toggleLike()"
               aria-label="Like"
             >
-              <span class="icon">♥</span>
-              <span class="count">{{ liked() ? '12.5K' : '12.4K' }}</span>
+              <span class="icon">&hearts;</span>
+              <span class="count">{{ liked() ? '49.1K' : '49.0K' }}</span>
             </button>
             <div class="action-item" aria-hidden="true">
-              <span class="icon">💬</span>
-              <span class="count">348</span>
-            </div>
-            <div class="action-item" aria-hidden="true">
-              <span class="icon">↗</span>
-              <span class="count">Share</span>
+              <span class="icon">&#128172;</span>
+              <span class="count">412</span>
             </div>
           </div>
         </div>
       }
     </section>
 
-    <nav class="scene-switcher" aria-label="Animation scenes">
-      @for (scene of scenes; track scene.id; let idx = $index) {
-        <button
-          type="button"
-          class="scene-pill"
-          [class.active]="idx === activeSceneIndex()"
-          (click)="selectScene(idx)"
-        >
-          {{ scene.badge }}
-        </button>
-      }
-    </nav>
+    <!-- Interactive Scrubber & 6-Act Chapter Switcher -->
+    <div class="timeline-controls">
+      <div class="scrubber-bar">
+        <span class="time-readout">{{ formatClock(st.timeSec) }}</span>
+        <input
+          type="range"
+          min="0"
+          [max]="totalDurationSec"
+          step="0.1"
+          [value]="st.timeSec"
+          (input)="scrubToSec($any($event.target).value)"
+          class="short-scrubber"
+          aria-label="Scrub video timeline"
+        />
+        <span class="time-readout">{{ formatClock(totalDurationSec) }}</span>
+      </div>
+
+      <nav class="scene-switcher" aria-label="Story acts">
+        @for (act of acts; track act.id) {
+          <button
+            type="button"
+            class="scene-pill"
+            [class.active]="act.index === activeActIndex()"
+            (click)="selectAct(act)"
+          >
+            {{ act.badge }}
+          </button>
+        }
+      </nav>
+    </div>
   </main>
 
-  <!-- 9:14 Area Selection Overlay + FPS Recorder Dock -->
+  <!-- Area Selection Overlay + 3-Minute FPS Recorder Dock -->
   @if (selectionActive() && !isRecordMode()) {
-    <div class="selection-backdrop" aria-label="9:14 recording area selector">
+    <div class="selection-backdrop" aria-label="Recording area selector">
       <div
         class="selection-box"
         [style.left.px]="selection().x"
@@ -188,7 +349,7 @@
         (pointerdown)="startMove($event)"
       >
         <div class="selection-info">
-          9:14 · {{ selection().width }}×{{ selection().height }}
+          {{ ratio() }} &middot; {{ selection().width }}&times;{{ selection().height }}
         </div>
 
         <button
@@ -219,7 +380,7 @@
 
       <aside class="recorder-dock">
         <div class="dock-group">
-          <span class="dock-label">Size (9:14)</span>
+          <span class="dock-label">Size ({{ ratio() }})</span>
           <input
             type="range"
             min="180"
@@ -227,7 +388,7 @@
             step="9"
             [value]="selection().width"
             (input)="onScaleSlider($event)"
-            aria-label="Scale 9:14 selection"
+            aria-label="Scale selection"
           />
           <button type="button" class="dock-btn" (click)="snapToStage()">
             Snap
@@ -254,12 +415,30 @@
             <button
               type="button"
               class="dock-btn"
-              [class.active]="durationSec() === sec"
-              (click)="setDuration(sec)"
+              [class.active]="durationSec() === sec && !recordFromCurrentTime()"
+              (click)="recordFromCurrentTime.set(false); setDuration(sec)"
             >
-              {{ sec }}s
+              {{ sec === 115 ? 'Full (115s)' : sec + 's' }}
             </button>
           }
+          <button
+            type="button"
+            class="dock-btn"
+            [class.active]="recordFromCurrentTime()"
+            (click)="selectCurrentActDuration()"
+          >
+            Current Act
+          </button>
+        </div>
+
+        <div class="dock-group">
+          <input
+            type="text"
+            class="audio-input"
+            placeholder="Optional audio path (.mp3/.wav)"
+            [value]="audioFilePath()"
+            (input)="audioFilePath.set($any($event.target).value)"
+          />
         </div>
 
         <button

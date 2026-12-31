@@ -148,7 +148,22 @@
                         id="hand-left"
                         [attr.transform]="handLInnerTransform()"
                         [attr.data-hand-pose]="effectiveHandL()"
+                        [attr.data-prop]="effectivePropL()"
                       >
+                        @if (effectivePropL() !== 'none') {
+                          <g
+                            class="doodle-prop-slot doodle-prop-left"
+                            [attr.transform]="propLGroupTransform()"
+                          >
+                            <ng-container
+                              [ngTemplateOutlet]="propArtwork"
+                              [ngTemplateOutletContext]="{
+                                prop: effectivePropL(),
+                                side: 'left'
+                              }"
+                            />
+                          </g>
+                        }
                         <ng-container
                           [ngTemplateOutlet]="handArtwork"
                           [ngTemplateOutletContext]="{ pose: effectiveHandL() }"
@@ -269,6 +284,148 @@
                 <!-- Subtle Warm Cheek Blush -->
                 <ellipse cx="176" cy="156" rx="6.4" ry="3.6" [attr.fill]="effectiveColorBlush()" opacity="0.48" />
                 <ellipse cx="233" cy="153" rx="6.4" ry="3.6" [attr.fill]="effectiveColorBlush()" opacity="0.48" />
+
+                <!-- Crown / Head Reaction Effects (Idea Bulb, Sweat, Question, Alert, Sparkles) -->
+                @if (effectiveHeadEffect() !== 'none') {
+                  <g
+                    id="head-effect-layer"
+                    [attr.data-head-effect]="effectiveHeadEffect()"
+                  >
+                    @switch (effectiveHeadEffect()) {
+                      @case ('lightbulb') {
+                        <g transform="translate(203, 62)">
+                          <!-- Soft warm glow halo -->
+                          <ellipse cx="0" cy="-4" rx="22" ry="22" fill="#fef08a" opacity="0.55" />
+                          <!-- Bulb glass -->
+                          <path
+                            d="M -9 8 C -9 2 -14 -2 -14 -9 C -14 -17 -8 -23 0 -23 C 8 -23 14 -17 14 -9 C 14 -2 9 2 9 8 Z"
+                            fill="#fde047"
+                            [attr.stroke]="effectiveStrokeColor()"
+                            [attr.stroke-width]="sw(2.3)"
+                            stroke-linejoin="round"
+                          />
+                          <!-- Filament loop -->
+                          <path
+                            d="M -4 6 L -3 -5 C -3 -9 3 -9 3 -5 L 4 6"
+                            fill="none"
+                            stroke="#b45309"
+                            [attr.stroke-width]="sw(1.8)"
+                            stroke-linecap="round"
+                          />
+                          <!-- Screw base -->
+                          <rect
+                            x="-6.5"
+                            y="8"
+                            width="13"
+                            height="6.5"
+                            rx="2"
+                            fill="#e2e8f0"
+                            [attr.stroke]="effectiveStrokeColor()"
+                            [attr.stroke-width]="sw(2.1)"
+                          />
+                          <path
+                            d="M -4 16.5 L 4 16.5"
+                            [attr.stroke]="effectiveStrokeColor()"
+                            [attr.stroke-width]="sw(2.2)"
+                            stroke-linecap="round"
+                          />
+                          <!-- Radiating doodle rays -->
+                          <path d="M 0 -28 L 0 -35" stroke="#eab308" [attr.stroke-width]="sw(2.4)" stroke-linecap="round" />
+                          <path d="M 18 -20 L 24 -25" stroke="#eab308" [attr.stroke-width]="sw(2.4)" stroke-linecap="round" />
+                          <path d="M -18 -20 L -24 -25" stroke="#eab308" [attr.stroke-width]="sw(2.4)" stroke-linecap="round" />
+                          <path d="M 21 -5 L 28 -5" stroke="#eab308" [attr.stroke-width]="sw(2.4)" stroke-linecap="round" />
+                          <path d="M -21 -5 L -28 -5" stroke="#eab308" [attr.stroke-width]="sw(2.4)" stroke-linecap="round" />
+                        </g>
+                      }
+
+                      @case ('sweat') {
+                        <g transform="translate(248, 120)">
+                          <path
+                            d="M 0 -11 C -7 -1 -7 9 0 9 C 7 9 7 -1 0 -11 Z"
+                            fill="#7dd3fc"
+                            [attr.stroke]="effectiveStrokeColor()"
+                            [attr.stroke-width]="sw(2.1)"
+                            stroke-linejoin="round"
+                          />
+                          <ellipse cx="-1.8" cy="2.5" rx="1.3" ry="2.4" fill="#ffffff" opacity="0.85" />
+                        </g>
+                      }
+
+                      @case ('question') {
+                        <g transform="translate(204, 68)">
+                          <g [attr.transform]="headTextTransform()">
+                            <text
+                              x="-6"
+                              y="0"
+                              text-anchor="middle"
+                              font-family="'Comic Sans MS', 'Segoe Print', Inter, sans-serif"
+                              font-size="30"
+                              font-weight="800"
+                              fill="#e06558"
+                              [attr.stroke]="effectiveStrokeColor()"
+                              stroke-width="1.2"
+                            >?</text>
+                            <text
+                              x="16"
+                              y="-8"
+                              text-anchor="middle"
+                              font-family="'Comic Sans MS', 'Segoe Print', Inter, sans-serif"
+                              font-size="21"
+                              font-weight="800"
+                              fill="#f59e0b"
+                              [attr.stroke]="effectiveStrokeColor()"
+                              stroke-width="1"
+                            >?</text>
+                          </g>
+                        </g>
+                      }
+
+                      @case ('exclamation') {
+                        <g transform="translate(204, 66)">
+                          <g [attr.transform]="headTextTransform()">
+                            <text
+                              x="0"
+                              y="0"
+                              text-anchor="middle"
+                              font-family="Inter, system-ui, sans-serif"
+                              font-size="30"
+                              font-weight="900"
+                              fill="#e06558"
+                              [attr.stroke]="effectiveStrokeColor()"
+                              stroke-width="1.2"
+                            >!!</text>
+                          </g>
+                        </g>
+                      }
+
+                      @case ('sparkles') {
+                        <g>
+                          <path
+                            d="M 146 92 L 150 101 L 159 105 L 150 109 L 146 118 L 142 109 L 133 105 L 142 101 Z"
+                            fill="#fde047"
+                            [attr.stroke]="effectiveStrokeColor()"
+                            [attr.stroke-width]="sw(1.8)"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M 255 86 L 259 96 L 269 100 L 259 104 L 255 114 L 251 104 L 241 100 L 251 96 Z"
+                            fill="#38bdf8"
+                            [attr.stroke]="effectiveStrokeColor()"
+                            [attr.stroke-width]="sw(1.8)"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M 203 64 L 206 72 L 214 75 L 206 78 L 203 86 L 200 78 L 192 75 L 200 72 Z"
+                            fill="#f59e0b"
+                            [attr.stroke]="effectiveStrokeColor()"
+                            [attr.stroke-width]="sw(1.8)"
+                            stroke-linejoin="round"
+                          />
+                        </g>
+                      }
+                    }
+                  </g>
+                }
 
                 <!-- Dynamic Face Expression (Balanced size with clean breathing room for clear emotions) -->
                 <g id="face-expression">
@@ -569,11 +726,26 @@
                         id="hand-right"
                         [attr.transform]="handRInnerTransform()"
                         [attr.data-hand-pose]="effectiveHandR()"
+                        [attr.data-prop]="effectivePropR()"
                       >
                         <ng-container
                           [ngTemplateOutlet]="handArtwork"
                           [ngTemplateOutletContext]="{ pose: effectiveHandR() }"
                         />
+                        @if (effectivePropR() !== 'none') {
+                          <g
+                            class="doodle-prop-slot doodle-prop-right"
+                            [attr.transform]="propRGroupTransform()"
+                          >
+                            <ng-container
+                              [ngTemplateOutlet]="propArtwork"
+                              [ngTemplateOutletContext]="{
+                                prop: effectivePropR(),
+                                side: 'right'
+                              }"
+                            />
+                          </g>
+                        }
                       </g>
                     </g>
                   </g>
@@ -706,6 +878,398 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             />
+          }
+        }
+      </ng-template>
+
+      <!-- Hand-Held Doodle Props (origin 0,0 = palm grip; +X = outward thumb side; +Y = fingertip axis) -->
+      <!-- Note: uses <ellipse> instead of <circle> to preserve limb joint-circle test invariants -->
+      <ng-template #propArtwork let-prop="prop" let-side="side">
+        @switch (prop) {
+          @case ('pointer-wand') {
+            <!-- Tapered teacher pointer stick extending forward & out from grip -->
+            <g>
+              <path
+                d="M -4 -3 L 54 58"
+                fill="none"
+                stroke="#854d0e"
+                [attr.stroke-width]="sw(4.0)"
+                stroke-linecap="round"
+              />
+              <path
+                d="M -4 -3 L 54 58"
+                fill="none"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.4)"
+                stroke-linecap="round"
+              />
+              <ellipse
+                cx="56"
+                cy="60"
+                rx="5.2"
+                ry="5.2"
+                fill="#e06558"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.1)"
+              />
+            </g>
+          }
+
+          @case ('water-bucket') {
+            <!-- Hand-drawn metal water pail dangling from curved wire bail -->
+            <g transform="translate(2, 2)">
+              <!-- Wire handle -->
+              <path
+                d="M -13 14 C -13 -3 13 -3 13 14"
+                fill="none"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.2)"
+                stroke-linecap="round"
+              />
+              <!-- Bucket trapezoid body -->
+              <path
+                d="M -15 14 L -11 40 C -11 43 11 43 11 40 L 15 14 Z"
+                fill="#cbd5e1"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.4)"
+                stroke-linejoin="round"
+              />
+              <!-- Blue water rim meniscus -->
+              <ellipse
+                cx="0"
+                cy="14"
+                rx="15"
+                ry="4.2"
+                fill="#38bdf8"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.2)"
+              />
+              <!-- Water ripple glint -->
+              <path
+                d="M -7 14 Q 0 12 7 14"
+                fill="none"
+                stroke="#ffffff"
+                [attr.stroke-width]="sw(1.5)"
+                stroke-linecap="round"
+              />
+            </g>
+          }
+
+          @case ('water-bucket-spill') {
+            <!-- Tilted pouring doodle bucket with splashing water stream & droplets -->
+            <g transform="translate(6, 4) rotate(48)">
+              <path
+                d="M -13 12 C -13 -3 13 -3 13 12"
+                fill="none"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.2)"
+                stroke-linecap="round"
+              />
+              <path
+                d="M -14 12 L -10 37 C -10 40 10 40 10 37 L 14 12 Z"
+                fill="#cbd5e1"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.4)"
+                stroke-linejoin="round"
+              />
+              <ellipse
+                cx="0"
+                cy="12"
+                rx="14"
+                ry="4"
+                fill="#38bdf8"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.2)"
+              />
+              <!-- Pouring water splash arcs -->
+              <path
+                d="M 11 11 C 22 6 30 14 35 28 C 26 24 20 18 9 14 Z"
+                fill="#38bdf8"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(1.8)"
+                stroke-linejoin="round"
+              />
+              <ellipse
+                cx="40"
+                cy="36"
+                rx="3.2"
+                ry="4.6"
+                fill="#7dd3fc"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(1.6)"
+              />
+              <ellipse
+                cx="31"
+                cy="41"
+                rx="2.6"
+                ry="3.8"
+                fill="#38bdf8"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(1.5)"
+              />
+            </g>
+          }
+
+          @case ('level-gauge') {
+            <!-- Carpenter's spirit level bar with centered bubble vial (No-Slant rule!) -->
+            <g transform="translate(22, 4) rotate(18)">
+              <rect
+                x="-34"
+                y="-8"
+                width="68"
+                height="16"
+                rx="4"
+                fill="#facc15"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.3)"
+              />
+              <!-- Glass vial window -->
+              <rect
+                x="-13"
+                y="-5"
+                width="26"
+                height="10"
+                rx="4"
+                fill="#bef264"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(1.8)"
+              />
+              <!-- Centered level bubble -->
+              <ellipse
+                cx="0"
+                cy="0"
+                rx="4.2"
+                ry="3.2"
+                fill="#ffffff"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(1.4)"
+              />
+              <path d="M -6 -5 L -6 5 M 6 -5 L 6 5" [attr.stroke]="effectiveStrokeColor()" [attr.stroke-width]="sw(1.4)" />
+            </g>
+          }
+
+          @case ('ruler-tape') {
+            <!-- Notched yellow measuring ruler for width = R - L -->
+            <g transform="translate(26, 6) rotate(24)">
+              <rect
+                x="-36"
+                y="-7"
+                width="72"
+                height="14"
+                rx="3"
+                fill="#fde047"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.2)"
+              />
+              <path
+                d="M -28 -7 L -28 -1 M -20 -7 L -20 2 M -12 -7 L -12 -1 M -4 -7 L -4 2 M 4 -7 L 4 -1 M 12 -7 L 12 2 M 20 -7 L 20 -1 M 28 -7 L 28 2"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(1.6)"
+                stroke-linecap="round"
+              />
+            </g>
+          }
+
+          @case ('sign-L') {
+            <!-- Coral lollipop Two-Pointer 'L' sign -->
+            <g>
+              <path
+                d="M 0 2 L 26 -24"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+                stroke-linecap="round"
+              />
+              <ellipse
+                cx="37"
+                cy="-35"
+                rx="17"
+                ry="17"
+                fill="#e06558"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.5)"
+              />
+              <g [attr.transform]="propLabelTransform(side, 37, -35)">
+                <text
+                  x="0"
+                  y="6"
+                  text-anchor="middle"
+                  font-family="Inter, system-ui, sans-serif"
+                  font-size="18"
+                  font-weight="900"
+                  fill="#ffffff"
+                >L</text>
+              </g>
+            </g>
+          }
+
+          @case ('sign-R') {
+            <!-- Ocean-blue lollipop Two-Pointer 'R' sign -->
+            <g>
+              <path
+                d="M 0 2 L 26 -24"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+                stroke-linecap="round"
+              />
+              <ellipse
+                cx="37"
+                cy="-35"
+                rx="17"
+                ry="17"
+                fill="#0284c7"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.5)"
+              />
+              <g [attr.transform]="propLabelTransform(side, 37, -35)">
+                <text
+                  x="0"
+                  y="6"
+                  text-anchor="middle"
+                  font-family="Inter, system-ui, sans-serif"
+                  font-size="18"
+                  font-weight="900"
+                  fill="#ffffff"
+                >R</text>
+              </g>
+            </g>
+          }
+
+          @case ('magnifying-glass') {
+            <!-- Detective magnifying glass inspecting bottleneck wall -->
+            <g>
+              <path
+                d="M 0 2 L 18 -14"
+                stroke="#78350f"
+                [attr.stroke-width]="sw(4.2)"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 0 2 L 18 -14"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.4)"
+                stroke-linecap="round"
+              />
+              <ellipse
+                cx="30"
+                cy="-26"
+                rx="16"
+                ry="16"
+                fill="#e0f2fe"
+                fill-opacity="0.78"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.8)"
+              />
+              <path
+                d="M 22 -33 Q 27 -37 33 -34"
+                fill="none"
+                stroke="#ffffff"
+                [attr.stroke-width]="sw(2.2)"
+                stroke-linecap="round"
+              />
+            </g>
+          }
+
+          @case ('stopwatch') {
+            <!-- Doodle pocket timer for O(n²) TLE burnout -->
+            <g transform="translate(18, -14)">
+              <!-- Top crown clicker -->
+              <rect
+                x="-3.5"
+                y="-23"
+                width="7"
+                height="5"
+                rx="1.5"
+                fill="#94a3b8"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.0)"
+              />
+              <ellipse
+                cx="0"
+                cy="-3"
+                rx="15.5"
+                ry="15.5"
+                fill="#fffbeb"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.5)"
+              />
+              <!-- Hands & motion vibration arcs -->
+              <path
+                d="M 0 -3 L 0 -12 M 0 -3 L 7 1"
+                fill="none"
+                stroke="#e06558"
+                [attr.stroke-width]="sw(2.2)"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 18 -12 Q 22 -5 19 3 M -18 -12 Q -22 -5 -19 3"
+                fill="none"
+                stroke="#e06558"
+                [attr.stroke-width]="sw(1.8)"
+                stroke-linecap="round"
+              />
+            </g>
+          }
+
+          @case ('placard') {
+            <!-- Wooden handheld placard sign with counter-rotated readable text -->
+            <g>
+              <path
+                d="M 0 2 L 22 -18"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+                stroke-linecap="round"
+              />
+              <g [attr.transform]="propLabelTransform(side, 36, -34)">
+                <rect
+                  x="-36"
+                  y="-16"
+                  width="72"
+                  height="32"
+                  rx="8"
+                  fill="#fef3c7"
+                  [attr.stroke]="effectiveStrokeColor()"
+                  [attr.stroke-width]="sw(2.4)"
+                />
+                <text
+                  x="0"
+                  y="5"
+                  text-anchor="middle"
+                  font-family="Inter, system-ui, sans-serif"
+                  font-size="13"
+                  font-weight="800"
+                  [attr.fill]="effectiveStrokeColor()"
+                >{{ effectivePropText() }}</text>
+              </g>
+            </g>
+          }
+
+          @case ('trophy') {
+            <!-- Golden optimal O(n) trophy cup -->
+            <g [attr.transform]="propLabelTransform(side, 22, -18)">
+              <!-- Handles -->
+              <path
+                d="M -13 -12 C -21 -12 -20 0 -10 2 M 13 -12 C 21 -12 20 0 10 2"
+                fill="none"
+                stroke="#d97706"
+                [attr.stroke-width]="sw(2.4)"
+                stroke-linecap="round"
+              />
+              <!-- Cup bowl -->
+              <path
+                d="M -14 -15 L 14 -15 L 10 3 C 8 10 -8 10 -10 3 Z"
+                fill="#facc15"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.3)"
+                stroke-linejoin="round"
+              />
+              <!-- Stem & base -->
+              <path
+                d="M 0 8 L 0 15 M -9 16 L 9 16"
+                [attr.stroke]="effectiveStrokeColor()"
+                [attr.stroke-width]="sw(2.6)"
+                stroke-linecap="round"
+              />
+            </g>
           }
         }
       </ng-template>

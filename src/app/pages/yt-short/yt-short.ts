@@ -4,16 +4,23 @@ import {
   OnDestroy,
   ViewChild,
   computed,
+  effect,
   signal,
 } from '@angular/core';
-
-interface ShortScene {
-  id: string;
-  title: string;
-  subtitle: string;
-  badge: string;
-  accent: string;
-}
+import { RouterLink } from '@angular/router';
+import { DoodleArrayStripComponent } from '../../components/doodle-array-strip/doodle-array-strip';
+import { DoodleCaptionBannerComponent } from '../../components/doodle-caption-banner/doodle-caption-banner';
+import { DoodleCharacterComponent } from '../../components/doodle-character/doodle-character';
+import { DoodleCodeCardComponent } from '../../components/doodle-code-card/doodle-code-card';
+import { DoodleFormulaBoardComponent } from '../../components/doodle-formula-board/doodle-formula-board';
+import { DoodleWaterContainerComponent } from '../../components/doodle-water-container/doodle-water-container';
+import {
+  CONTAINER_HEIGHTS,
+  STORY_ACTS,
+  STORY_TOTAL_DURATION_SEC,
+  StoryActMeta,
+  evaluateContainerShortAtTimeMs,
+} from '../../models/container-water-story';
 
 interface SelectionRect {
   x: number;
@@ -23,6 +30,8 @@ interface SelectionRect {
 }
 
 type ResizeCorner = 'nw' | 'ne' | 'sw' | 'se';
+export type ShortRatioId = '9:16' | '9:14';
+export type ShortTheme = 'paper' | 'dark';
 
 declare global {
   interface Window {
@@ -30,73 +39,72 @@ declare global {
   }
 }
 
-const ASPECT_RATIO = 9 / 14;
 const RECORDER_API = 'http://localhost:4300/api/record';
 
 @Component({
   selector: 'app-yt-short',
-  imports: [],
+  imports: [
+    RouterLink,
+    DoodleCharacterComponent,
+    DoodleWaterContainerComponent,
+    DoodleArrayStripComponent,
+    DoodleFormulaBoardComponent,
+    DoodleCodeCardComponent,
+    DoodleCaptionBannerComponent,
+  ],
   templateUrl: './yt-short.html',
   styleUrl: './yt-short.scss',
 })
 export class YtShort implements OnDestroy {
   @ViewChild('shortFrame') private shortFrameRef?: ElementRef<HTMLElement>;
 
-  protected readonly scenes: ShortScene[] = [
-    {
-      id: 'doodle-intro',
-      title: 'Sketch Ideas in Motion',
-      subtitle: 'Hand-drawn strokes brought to life frame by frame.',
-      badge: 'SCENE 01',
-      accent: '#ff4d6d',
-    },
-    {
-      id: 'kinetic-type',
-      title: 'Kinetic Captions',
-      subtitle: 'Punchy vertical storytelling built for YouTube Shorts.',
-      badge: 'SCENE 02',
-      accent: '#38bdf8',
-    },
-    {
-      id: 'outro-cta',
-      title: 'Subscribe for More',
-      subtitle: 'Clean 9:14 vertical layout ready for export.',
-      badge: 'SCENE 03',
-      accent: '#a855f7',
-    },
-  ];
+  protected readonly heights = CONTAINER_HEIGHTS;
+  protected readonly acts = STORY_ACTS;
+  protected readonly totalDurationSec = STORY_TOTAL_DURATION_SEC;
 
   protected readonly fpsOptions = [30, 45, 60] as const;
-  protected readonly durationOptions = [4, 8, 12] as const;
+  protected readonly speedOptions = [1, 1.25, 1.5] as const;
+  protected readonly durationOptions = [16, 30, 60, 115, 180] as const;
 
+  protected readonly ratio = signal<ShortRatioId>('9:16');
+  protected readonly theme = signal<ShortTheme>('paper');
   protected readonly isPlaying = signal(true);
-  protected readonly showShortsUi = signal(true);
-  protected readonly activeSceneIndex = signal(0);
-  protected readonly progress = signal(0);
+  protected readonly loop = signal(true);
+  protected readonly playbackSpeed = signal<number>(1);
+  protected readonly voiceEnabled = signal(false);
+  protected readonly showShortsUi = signal(false);
   protected readonly liked = signal(false);
 
-  // 9:14 Area Selection & Recording state
+  /** Master deterministic timeline clock in milliseconds [0 .. 115000). */
+  protected readonly currentTimeMs = signal<number>(0);
+
+  /** Synchronized stage state evaluated purely from `currentTimeMs()`. */
+  protected readonly stage = computed(() =>
+    evaluateContainerShortAtTimeMs(this.currentTimeMs()),
+  );
+
+  protected readonly activeActIndex = computed(() => this.stage().act.index);
+
+  // Area Selection & Playwright MP4 Recorder state
   protected readonly isRecordMode = signal(false);
   protected readonly selectionActive = signal(false);
   protected readonly selection = signal<SelectionRect>({
     x: 420,
-    y: 90,
+    y: 72,
     width: 360,
-    height: 560,
+    height: 640,
   });
   protected readonly selectedFps = signal<30 | 45 | 60>(30);
-  protected readonly durationSec = signal<number>(4);
+  protected readonly durationSec = signal<number>(STORY_TOTAL_DURATION_SEC);
+  protected readonly recordFromCurrentTime = signal<boolean>(false);
+  protected readonly audioFilePath = signal<string>('');
   protected readonly isRecording = signal(false);
   protected readonly recordStatus = signal<string | null>(null);
   protected readonly recordError = signal<string | null>(null);
 
-  protected readonly activeScene = computed(
-    () => this.scenes[this.activeSceneIndex()],
-  );
-
-  private timerId: ReturnType<typeof setInterval> | null = null;
-  private readonly sceneDurationMs = 4000;
-  private readonly tickMs = 50;
+  private rafId: number | null = null;
+  private lastTickTs = 0;
+  private lastSpokenBeatId: string | null = null;
 
   private dragState:
     | {
@@ -120,42 +128,108 @@ export class YtShort implements OnDestroy {
         ? new URLSearchParams(window.location.search)
         : null;
 
+    if (params?.get('theme') === 'dark' || params?.get('theme') === 'paper') {
+      this.theme.set(params.get('theme') as ShortTheme);
+    }
+    if (params?.get('ratio') === '9:14' || params?.get('ratio') === '9:16') {
+      this.ratio.set(params.get('ratio') as ShortRatioId);
+    }
+    if (params?.get('ui') === '1') {
+      this.showShortsUi.set(true);
+    } else if (params?.get('ui') === '0') {
+      this.showShortsUi.set(false);
+    }
+
+    const startSecParam = Number(params?.get('startSec') ?? NaN);
+    const baseOffsetMs =
+      !Number.isNaN(startSecParam) && startSecParam >= 0
+        ? startSecParam * 1000
+        : 0;
+
+    if (baseOffsetMs > 0) {
+      this.currentTimeMs.set(baseOffsetMs % (this.totalDurationSec * 1000));
+    }
+
     if (params?.get('record') === '1') {
       this.isRecordMode.set(true);
-      this.isPlaying.set(true);
-      const sceneParam = Number(params.get('scene'));
-      if (!Number.isNaN(sceneParam) && sceneParam >= 0 && sceneParam < this.scenes.length) {
-        this.activeSceneIndex.set(sceneParam);
-      }
-      if (params.get('ui') === '0') {
-        this.showShortsUi.set(false);
-      }
+      this.isPlaying.set(false);
 
       if (typeof window !== 'undefined') {
         window.__setRecordTime = (timeMs: number) => {
-          const totalCycle = this.sceneDurationMs * this.scenes.length;
-          const wrapped = ((timeMs % totalCycle) + totalCycle) % totalCycle;
-          const sceneIdx = Math.floor(wrapped / this.sceneDurationMs);
-          const sceneElapsed = wrapped % this.sceneDurationMs;
-          this.activeSceneIndex.set(sceneIdx);
-          this.progress.set((sceneElapsed / this.sceneDurationMs) * 100);
+          const totalMs = this.totalDurationSec * 1000;
+          const target = Math.min(totalMs - 1, Math.max(0, baseOffsetMs + timeMs));
+          this.currentTimeMs.set(target);
         };
       }
-    } else {
+    } else if (typeof window !== 'undefined') {
       this.startLoop();
     }
+
+    // Optional browser Web Speech API live preview narration
+    effect(() => {
+      const beat = this.stage().beat;
+      const voice = this.voiceEnabled();
+      const playing = this.isPlaying();
+      if (
+        typeof window === 'undefined' ||
+        !('speechSynthesis' in window) ||
+        this.isRecordMode()
+      ) {
+        return;
+      }
+      if (!voice || !playing) {
+        window.speechSynthesis.cancel();
+        this.lastSpokenBeatId = null;
+        return;
+      }
+      if (this.lastSpokenBeatId !== beat.id) {
+        this.lastSpokenBeatId = beat.id;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(beat.narration);
+        utter.rate = Math.min(1.45, 1.06 * this.playbackSpeed());
+        utter.pitch = 1.02;
+        window.speechSynthesis.speak(utter);
+      }
+    });
   }
 
   ngOnDestroy(): void {
     this.stopLoop();
     this.detachPointerListeners();
-    if (typeof window !== 'undefined' && window.__setRecordTime) {
-      delete window.__setRecordTime;
+    if (typeof window !== 'undefined') {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (window.__setRecordTime) {
+        delete window.__setRecordTime;
+      }
     }
+  }
+
+  protected aspectNumeric(): number {
+    return this.ratio() === '9:16' ? 9 / 16 : 9 / 14;
+  }
+
+  protected toggleRatio(): void {
+    this.ratio.update((r) => (r === '9:16' ? '9:14' : '9:16'));
+    if (this.selectionActive()) {
+      setTimeout(() => this.snapToStage(), 0);
+    }
+  }
+
+  protected toggleTheme(): void {
+    this.theme.update((t) => (t === 'paper' ? 'dark' : 'paper'));
+  }
+
+  protected toggleVoice(): void {
+    this.voiceEnabled.update((v) => !v);
   }
 
   protected togglePlay(): void {
     const next = !this.isPlaying();
+    if (next && this.currentTimeMs() >= this.totalDurationSec * 1000 - 40) {
+      this.currentTimeMs.set(0);
+    }
     this.isPlaying.set(next);
     if (next) {
       this.startLoop();
@@ -165,17 +239,44 @@ export class YtShort implements OnDestroy {
   }
 
   protected restart(): void {
-    this.activeSceneIndex.set(0);
-    this.progress.set(0);
+    this.lastSpokenBeatId = null;
+    this.currentTimeMs.set(0);
     if (!this.isPlaying()) {
       this.isPlaying.set(true);
       this.startLoop();
     }
   }
 
-  protected selectScene(index: number): void {
-    this.activeSceneIndex.set(index);
-    this.progress.set(0);
+  protected selectAct(act: StoryActMeta): void {
+    this.lastSpokenBeatId = null;
+    this.currentTimeMs.set(act.startSec * 1000);
+  }
+
+  protected scrubToSec(rawSec: string | number): void {
+    const sec = Math.max(
+      0,
+      Math.min(this.totalDurationSec - 0.01, Number(rawSec) || 0),
+    );
+    this.lastSpokenBeatId = null;
+    this.currentTimeMs.set(Math.round(sec * 1000));
+  }
+
+  protected setSpeed(spd: number): void {
+    this.playbackSpeed.set(spd);
+  }
+
+  protected actProgressPct(act: StoryActMeta): number {
+    const t = this.stage().timeSec;
+    if (t >= act.endSec) return 100;
+    if (t <= act.startSec) return 0;
+    return +(((t - act.startSec) / (act.endSec - act.startSec)) * 100).toFixed(1);
+  }
+
+  protected formatClock(sec: number): string {
+    const whole = Math.max(0, Math.floor(sec));
+    const m = Math.floor(whole / 60);
+    const s = whole % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
   }
 
   protected toggleShortsUi(): void {
@@ -192,7 +293,7 @@ export class YtShort implements OnDestroy {
     this.recordError.set(null);
     this.recordStatus.set(null);
     if (next) {
-      this.snapToStage();
+      setTimeout(() => this.snapToStage(), 0);
     }
   }
 
@@ -200,8 +301,9 @@ export class YtShort implements OnDestroy {
     const el = this.shortFrameRef?.nativeElement;
     if (!el) return;
     const rect = el.getBoundingClientRect();
+    const ar = this.aspectNumeric();
     const width = Math.max(180, Math.round(rect.width));
-    const height = Math.round(width / ASPECT_RATIO);
+    const height = Math.round(width / ar);
     this.selection.set({
       x: Math.max(0, Math.round(rect.left)),
       y: Math.max(0, Math.round(rect.top)),
@@ -218,14 +320,22 @@ export class YtShort implements OnDestroy {
     this.durationSec.set(sec);
   }
 
+  protected selectCurrentActDuration(): void {
+    const act = this.stage().act;
+    this.currentTimeMs.set(act.startSec * 1000);
+    this.recordFromCurrentTime.set(true);
+    this.durationSec.set(act.endSec - act.startSec);
+  }
+
   protected onScaleSlider(event: Event): void {
     const nextWidth = Number((event.target as HTMLInputElement).value);
     if (Number.isNaN(nextWidth)) return;
+    const ar = this.aspectNumeric();
     const cur = this.selection();
     const clamped = this.clampRect({
       ...cur,
       width: nextWidth,
-      height: Math.round(nextWidth / ASPECT_RATIO),
+      height: Math.round(nextWidth / ar),
     });
     this.selection.set(clamped);
   }
@@ -259,14 +369,19 @@ export class YtShort implements OnDestroy {
     this.isRecording.set(true);
     this.recordError.set(null);
     this.recordStatus.set(
-      `Recording ${this.selectedFps()} FPS (${this.durationSec()}s) via Playwright...`,
+      `Recording ${this.selectedFps()} FPS (${this.durationSec()}s, ${this.ratio()}) via Playwright...`,
     );
 
     try {
       const base = new URL(window.location.href);
       base.searchParams.set('record', '1');
-      base.searchParams.set('scene', String(this.activeSceneIndex()));
+      base.searchParams.set('theme', this.theme());
+      base.searchParams.set('ratio', this.ratio());
       base.searchParams.set('ui', this.showShortsUi() ? '1' : '0');
+      const startSec = this.recordFromCurrentTime()
+        ? +(this.currentTimeMs() / 1000).toFixed(2)
+        : 0;
+      base.searchParams.set('startSec', String(startSec));
 
       const response = await fetch(RECORDER_API, {
         method: 'POST',
@@ -280,18 +395,22 @@ export class YtShort implements OnDestroy {
           clip: this.selection(),
           fps: this.selectedFps(),
           durationSec: this.durationSec(),
+          ratio: this.ratio(),
+          audioPath: this.audioFilePath().trim() || undefined,
         }),
       });
 
       if (!response.ok) {
         const errBody = await response.json().catch(() => ({}));
-        throw new Error(errBody.error || `Recorder returned HTTP ${response.status}`);
+        throw new Error(
+          errBody.error || `Recorder returned HTTP ${response.status}`,
+        );
       }
 
       const blob = await response.blob();
       const filename =
         response.headers.get('X-Recording-File') ||
-        `yt-short-${this.selectedFps()}fps.mp4`;
+        `leetcode-11-container-water-${this.selectedFps()}fps.mp4`;
 
       const downloadUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -317,6 +436,7 @@ export class YtShort implements OnDestroy {
 
   private readonly onPointerMove = (event: PointerEvent): void => {
     if (!this.dragState) return;
+    const ar = this.aspectNumeric();
     const dx = event.clientX - this.dragState.startX;
     const dy = event.clientY - this.dragState.startY;
     const { origin } = this.dragState;
@@ -332,28 +452,21 @@ export class YtShort implements OnDestroy {
       return;
     }
 
-    // Proportional 9:14 resize anchored on the opposite corner
     const corner = this.dragState.corner;
-    const deltaW =
-      corner === 'ne' || corner === 'se'
-        ? dx
-        : -dx;
-    const deltaH =
-      corner === 'sw' || corner === 'se'
-        ? dy
-        : -dy;
+    const deltaW = corner === 'ne' || corner === 'se' ? dx : -dx;
+    const deltaH = corner === 'sw' || corner === 'se' ? dy : -dy;
 
     const scaleDelta =
-      Math.abs(deltaW) >= Math.abs(deltaH * ASPECT_RATIO)
+      Math.abs(deltaW) >= Math.abs(deltaH * ar)
         ? deltaW
-        : Math.round(deltaH * ASPECT_RATIO);
+        : Math.round(deltaH * ar);
 
     const maxW = Math.min(
       window.innerWidth - 16,
-      Math.round((window.innerHeight - 16) * ASPECT_RATIO),
+      Math.round((window.innerHeight - 16) * ar),
     );
     const nextW = Math.max(144, Math.min(maxW, origin.width + scaleDelta));
-    const nextH = Math.round(nextW / ASPECT_RATIO);
+    const nextH = Math.round(nextW / ar);
 
     let nextX = origin.x;
     let nextY = origin.y;
@@ -380,11 +493,12 @@ export class YtShort implements OnDestroy {
   };
 
   private clampRect(rect: SelectionRect): SelectionRect {
+    const ar = this.aspectNumeric();
     const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
     const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
-    const maxW = Math.min(vw, Math.round(vh * ASPECT_RATIO));
+    const maxW = Math.min(vw, Math.round(vh * ar));
     const width = Math.max(144, Math.min(maxW, Math.round(rect.width)));
-    const height = Math.round(width / ASPECT_RATIO);
+    const height = Math.round(width / ar);
     const x = Math.max(0, Math.min(vw - width, Math.round(rect.x)));
     const y = Math.max(0, Math.min(vh - height, Math.round(rect.y)));
     return { x, y, width, height };
@@ -403,22 +517,40 @@ export class YtShort implements OnDestroy {
 
   private startLoop(): void {
     this.stopLoop();
-    this.timerId = setInterval(() => {
-      const step = (this.tickMs / this.sceneDurationMs) * 100;
-      const nextProgress = this.progress() + step;
-      if (nextProgress >= 100) {
-        this.progress.set(0);
-        this.activeSceneIndex.update((i) => (i + 1) % this.scenes.length);
-      } else {
-        this.progress.set(nextProgress);
+    this.lastTickTs = performance.now();
+    const totalMs = this.totalDurationSec * 1000;
+
+    const tick = (now: number) => {
+      const dt = now - this.lastTickTs;
+      this.lastTickTs = now;
+
+      if (this.isPlaying()) {
+        const nextMs = this.currentTimeMs() + dt * this.playbackSpeed();
+        if (nextMs >= totalMs) {
+          if (this.loop()) {
+            this.lastSpokenBeatId = null;
+            this.currentTimeMs.set(nextMs % totalMs);
+          } else {
+            this.currentTimeMs.set(totalMs - 1);
+            this.isPlaying.set(false);
+            this.rafId = null;
+            return;
+          }
+        } else {
+          this.currentTimeMs.set(nextMs);
+        }
       }
-    }, this.tickMs);
+
+      this.rafId = requestAnimationFrame(tick);
+    };
+
+    this.rafId = requestAnimationFrame(tick);
   }
 
   private stopLoop(): void {
-    if (this.timerId !== null) {
-      clearInterval(this.timerId);
-      this.timerId = null;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
     }
   }
 }

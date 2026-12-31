@@ -40,6 +40,52 @@ export type DoodleHandPose =
   | 'thumbsUp';
 export type ResolvedDoodleHandPose = Exclude<DoodleHandPose, 'auto'>;
 
+export type DoodlePropType =
+  | 'none'
+  | 'pointer-wand'
+  | 'water-bucket'
+  | 'water-bucket-spill'
+  | 'level-gauge'
+  | 'ruler-tape'
+  | 'sign-L'
+  | 'sign-R'
+  | 'magnifying-glass'
+  | 'stopwatch'
+  | 'placard'
+  | 'trophy';
+
+export type DoodleHeadEffect =
+  | 'none'
+  | 'lightbulb'
+  | 'sweat'
+  | 'question'
+  | 'exclamation'
+  | 'sparkles';
+
+export const DOODLE_PROP_LABELS: Record<DoodlePropType, string> = {
+  none: 'None',
+  'pointer-wand': 'Pointer Wand',
+  'water-bucket': 'Water Bucket',
+  'water-bucket-spill': 'Spilling Bucket',
+  'level-gauge': 'Level Gauge',
+  'ruler-tape': 'Ruler Tape',
+  'sign-L': 'Sign L',
+  'sign-R': 'Sign R',
+  'magnifying-glass': 'Magnifying Glass',
+  stopwatch: 'Stopwatch',
+  placard: 'Text Placard',
+  trophy: 'Trophy Cup',
+};
+
+export const DOODLE_HEAD_EFFECT_LABELS: Record<DoodleHeadEffect, string> = {
+  none: 'None',
+  lightbulb: 'Idea Bulb',
+  sweat: 'Sweat Drop',
+  question: 'Question (?)',
+  exclamation: 'Alert (!)',
+  sparkles: 'Sparkles',
+};
+
 export type DoodleAnimation =
   | 'none'
   | 'idle'
@@ -60,7 +106,10 @@ export type DoodlePoseName =
   | 'sad'
   | 'grief'
   | 'cryingHandsUp'
-  | 'thinking';
+  | 'thinking'
+  | 'pointingHigh'
+  | 'presenting'
+  | 'holdingBoth';
 
 export type DoodleLimbKey =
   | 'armL'
@@ -252,6 +301,44 @@ export const DOODLE_POSE_PRESETS: Record<DoodlePoseName, DoodlePosePreset> = {
     legR: -4,
     label: 'Thinking',
   },
+  pointingHigh: {
+    torsoLean: -2,
+    headTilt: -6,
+    armL: 22,
+    elbowL: -68,
+    wristL: -6,
+    armR: -84,
+    elbowR: -22,
+    wristR: -8,
+    legL: 5,
+    legR: -5,
+    label: 'Pointing High',
+  },
+  presenting: {
+    torsoLean: -1,
+    headTilt: -3,
+    armL: 24,
+    elbowL: -74,
+    armR: -56,
+    elbowR: -36,
+    wristR: 4,
+    legL: 4,
+    legR: -5,
+    label: 'Presenting Prop',
+  },
+  holdingBoth: {
+    torsoLean: 1,
+    headTilt: -2,
+    armL: 44,
+    elbowL: 36,
+    wristL: -4,
+    armR: -44,
+    elbowR: -36,
+    wristR: 4,
+    legL: 5,
+    legR: -5,
+    label: 'Holding Both',
+  },
 };
 
 export const DOODLE_EXPRESSION_LABELS: Record<DoodleExpression, string> = {
@@ -299,6 +386,10 @@ export class DoodleCharacterComponent implements OnDestroy {
   readonly animation = input<DoodleAnimation>('idle');
   readonly handL = input<DoodleHandPose>('auto');
   readonly handR = input<DoodleHandPose>('auto');
+  readonly propL = input<DoodlePropType>('none');
+  readonly propR = input<DoodlePropType>('none');
+  readonly propText = input<string>('MAX = 49');
+  readonly headEffect = input<DoodleHeadEffect>('none');
 
   readonly torsoLean = input<number>(0);
   readonly headTilt = input<number>(0);
@@ -432,6 +523,18 @@ export class DoodleCharacterComponent implements OnDestroy {
   protected readonly effectiveTearPhase = computed(
     () => this.activeScriptFrame()?.state.tearPhase ?? this.tearPhase(),
   );
+  protected readonly effectivePropL = computed<DoodlePropType>(
+    () => this.activeScriptFrame()?.state.propL ?? this.propL(),
+  );
+  protected readonly effectivePropR = computed<DoodlePropType>(
+    () => this.activeScriptFrame()?.state.propR ?? this.propR(),
+  );
+  protected readonly effectivePropText = computed<string>(
+    () => this.activeScriptFrame()?.state.propText ?? this.propText(),
+  );
+  protected readonly effectiveHeadEffect = computed<DoodleHeadEffect>(
+    () => this.activeScriptFrame()?.state.headEffect ?? this.headEffect(),
+  );
 
   protected readonly bodyKinematicsTransform = computed(() => {
     const sq = this.effectiveSquash();
@@ -508,23 +611,79 @@ export class DoodleCharacterComponent implements OnDestroy {
     return this.resolveAutoHand('right');
   });
 
+  protected readonly handLSupinated = computed(
+    () => this.effectiveArmL() > 75 || this.effectiveElbowL() > 95,
+  );
+
+  protected readonly handRSupinated = computed(
+    () => this.effectiveElbowR() > 45,
+  );
+
   protected readonly handLInnerTransform = computed(() => {
     // Align flush with left forearm (+18 deg) and supinate when raised high or folded up to cheek
-    const flip = this.effectiveArmL() > 75 || this.effectiveElbowL() > 95;
-    return flip
+    return this.handLSupinated()
       ? 'translate(164, 284) rotate(18) scale(-1, 1)'
       : 'translate(164, 284) rotate(18)';
   });
 
   protected readonly handRInnerTransform = computed(() => {
     // Align flush with right forearm (-18 deg) and supinate when folded inward onto waist or cheek
-    const flip = this.effectiveElbowR() > 45;
-    return flip
+    return this.handRSupinated()
       ? 'translate(236, 284) rotate(-18) scale(-1, 1)'
       : 'translate(236, 284) rotate(-18)';
   });
 
+  /**
+   * Symmetric outward local space for props attached at palm center:
+   * +X always points away from torso (outward), +Y points along fingertips.
+   */
+  protected readonly propLGroupTransform = computed(() =>
+    this.handLSupinated() ? 'translate(0, 6)' : 'translate(0, 6) scale(-1, 1)',
+  );
+
+  protected readonly propRGroupTransform = computed(() =>
+    this.handRSupinated() ? 'translate(0, 6) scale(-1, 1)' : 'translate(0, 6)',
+  );
+
+  /**
+   * Counter-mirrors and counter-rotates text labels inside held signs so text
+   * remains upright and left-to-right readable regardless of arm rotation or flipX.
+   */
+  protected propLabelTransform(side: 'left' | 'right', cx: number, cy: number): string {
+    const lean = this.activeScriptFrame()?.state.joints.torsoLean ?? this.torsoLean();
+    const wristLVal = this.activeScriptFrame()?.state.joints.wristL ?? this.wristL();
+    const wristRVal = this.activeScriptFrame()?.state.joints.wristR ?? this.wristR();
+
+    const rawAngle =
+      side === 'left'
+        ? lean + this.effectiveArmL() + this.effectiveElbowL() + wristLVal + 18
+        : lean + this.effectiveArmR() + this.effectiveElbowR() + wristRVal - 18;
+
+    // Count total horizontal mirrors affecting this prop's local frame:
+    // 1) CSS .is-flipped mirrors root
+    // 2) handInnerTransform may scale(-1, 1)
+    // 3) propGroupTransform may scale(-1, 1)
+    // Note: for left hand, handLSupinated XOR !handLSupinated === true (always 1 inner mirror).
+    // For right hand, handRSupinated XOR handRSupinated === false (always 0 inner mirrors).
+    const innerMirrored = side === 'left';
+    const totalMirrored = Boolean(this.effectiveFlipX()) !== innerMirrored;
+
+    // In a horizontally mirrored frame, parent rotation +theta visually rotates -theta,
+    // and un-mirroring first then rotating by +rawAngle cancels parent rotation cleanly.
+    const counterAngle = +(innerMirrored ? rawAngle : -rawAngle).toFixed(1);
+    const mirrorPart = totalMirrored ? ' scale(-1, 1)' : '';
+    return `translate(${cx}, ${cy}) rotate(${counterAngle})${mirrorPart}`;
+  }
+
+  protected readonly headTextTransform = computed(() =>
+    this.effectiveFlipX() ? 'scale(-1, 1)' : null,
+  );
+
   private resolveAutoHand(side: 'left' | 'right'): ResolvedDoodleHandPose {
+    const prop = side === 'left' ? this.effectivePropL() : this.effectivePropR();
+    if (prop !== 'none') {
+      return 'fist';
+    }
     const action = this.activeScriptFrame()?.state.action ?? this.effectiveAnimation();
     const arm = side === 'left' ? this.effectiveArmL() : this.effectiveArmR();
     const elbow = side === 'left' ? this.effectiveElbowL() : this.effectiveElbowR();

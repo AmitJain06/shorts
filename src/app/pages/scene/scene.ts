@@ -9,15 +9,19 @@ import {
 import { RouterLink } from '@angular/router';
 import {
   DOODLE_EXPRESSION_LABELS,
+  DOODLE_HEAD_EFFECT_LABELS,
   DOODLE_LIMB_CONTROLS,
   DOODLE_POSE_PRESETS,
+  DOODLE_PROP_LABELS,
   DoodleAnimation,
   DoodleCharacterComponent,
   DoodleEmblem,
   DoodleExpression,
   DoodleHandPose,
+  DoodleHeadEffect,
   DoodleLimbKey,
   DoodlePoseName,
+  DoodlePropType,
 } from '../../components/doodle-character/doodle-character';
 import {
   CharacterToolbarState,
@@ -118,6 +122,20 @@ export class ScenePageComponent implements OnDestroy {
     { id: 'thumbsUp', label: 'Thumbs Up' },
   ];
 
+  protected readonly propOptions: { id: DoodlePropType; label: string }[] = (
+    Object.keys(DOODLE_PROP_LABELS) as DoodlePropType[]
+  ).map((id) => ({
+    id,
+    label: DOODLE_PROP_LABELS[id],
+  }));
+
+  protected readonly headEffects: { id: DoodleHeadEffect; label: string }[] = (
+    Object.keys(DOODLE_HEAD_EFFECT_LABELS) as DoodleHeadEffect[]
+  ).map((id) => ({
+    id,
+    label: DOODLE_HEAD_EFFECT_LABELS[id],
+  }));
+
   protected readonly emblems: { id: DoodleEmblem; label: string }[] = [
     { id: 'heart', label: 'Heart' },
     { id: 'star', label: 'Star' },
@@ -152,6 +170,10 @@ export class ScenePageComponent implements OnDestroy {
   protected readonly aspectRatio = signal<StageAspectRatio>('16:9');
   protected readonly speechText = signal<string>('');
   protected readonly handPose = signal<DoodleHandPose>('auto');
+  protected readonly propL = signal<DoodlePropType>('none');
+  protected readonly propR = signal<DoodlePropType>('none');
+  protected readonly propText = signal<string>('MAX = 49');
+  protected readonly headEffect = signal<DoodleHeadEffect>('none');
   protected readonly characterToolbarOpen = signal<boolean>(false);
 
   // JSON Script mode state (sent directly to <app-doodle-character [script]="...">)
@@ -568,6 +590,10 @@ export class ScenePageComponent implements OnDestroy {
     });
     this.playbackSpeed.set(1);
     this.speechText.set('');
+    this.propL.set('none');
+    this.propR.set('none');
+    this.propText.set('MAX = 49');
+    this.headEffect.set('none');
   }
 
   // --- Stage Dragging ---
@@ -1005,6 +1031,10 @@ export class ScenePageComponent implements OnDestroy {
             expression: first.expression,
             action: first.animation,
             speech: this.speechText(),
+            propL: this.propL(),
+            propR: this.propR(),
+            propText: this.propText(),
+            headEffect: this.headEffect(),
             joints: {
               armL: first.armL,
               elbowL: first.elbowL,

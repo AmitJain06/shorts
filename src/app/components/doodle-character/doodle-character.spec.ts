@@ -164,4 +164,30 @@ describe('DoodleCharacterComponent', () => {
     expect(handL?.getAttribute('data-hand-pose')).toBe('point');
     expect(handR?.getAttribute('data-hand-pose')).toBe('thumbsUp');
   });
+
+  it('should attach hand-held story props, auto-grip with fist, and render head reaction effects', () => {
+    const fixture = TestBed.createComponent(DoodleCharacterComponent);
+    fixture.componentRef.setInput('propL', 'water-bucket');
+    fixture.componentRef.setInput('propR', 'placard');
+    fixture.componentRef.setInput('propText', 'MAX = 49');
+    fixture.componentRef.setInput('headEffect', 'lightbulb');
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const handL = el.querySelector('#hand-left');
+    const handR = el.querySelector('#hand-right');
+
+    expect(handL?.getAttribute('data-prop')).toBe('water-bucket');
+    expect(handR?.getAttribute('data-prop')).toBe('placard');
+    expect(handL?.getAttribute('data-hand-pose')).toBe('fist');
+    expect(handR?.getAttribute('data-hand-pose')).toBe('fist');
+    expect(el.querySelector('.doodle-prop-left')).toBeTruthy();
+    expect(el.querySelector('.doodle-prop-right')?.textContent).toContain('MAX = 49');
+    expect(el.querySelector('#head-effect-layer')?.getAttribute('data-head-effect')).toBe(
+      'lightbulb',
+    );
+    expect(
+      el.querySelectorAll('#arm-left-anim circle, #arm-right-anim circle').length,
+    ).toBe(0);
+  });
 });
