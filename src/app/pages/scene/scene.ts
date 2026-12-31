@@ -16,6 +16,10 @@ import {
   DoodleExpression,
   DoodlePoseName,
 } from '../../components/doodle-character/doodle-character';
+import {
+  CharacterToolbarState,
+  DoodleCharacterToolbarComponent,
+} from '../../components/doodle-character-toolbar/doodle-character-toolbar';
 
 export type StageBackground = 'warm' | 'white' | 'grid' | 'dark' | 'stage';
 export type ControlTab = 'timeline' | 'character' | 'style';
@@ -43,6 +47,7 @@ interface CharacterStyleState {
   colorShade: string;
   colorBlush: string;
   colorEmblem: string;
+  strokeColor: string;
 }
 
 function lerp(a: number, b: number, t: number): number {
@@ -55,7 +60,7 @@ function easeInOutQuad(t: number): number {
 
 @Component({
   selector: 'app-scene',
-  imports: [DoodleCharacterComponent, RouterLink],
+  imports: [DoodleCharacterComponent, DoodleCharacterToolbarComponent, RouterLink],
   templateUrl: './scene.html',
   styleUrl: './scene.scss',
 })
@@ -106,6 +111,7 @@ export class ScenePageComponent implements OnDestroy {
   protected readonly activeTab = signal<ControlTab>('timeline');
   protected readonly stageBg = signal<StageBackground>('stage');
   protected readonly speechText = signal<string>('');
+  protected readonly characterToolbarOpen = signal<boolean>(false);
 
   // Playback state
   protected readonly durationSec = signal<number>(6);
@@ -122,6 +128,7 @@ export class ScenePageComponent implements OnDestroy {
     colorShade: '#f3c9a6',
     colorBlush: '#f5b89a',
     colorEmblem: '#e06558',
+    strokeColor: '#1e1e1e',
   });
 
   // Keyframes
@@ -188,6 +195,33 @@ export class ScenePageComponent implements OnDestroy {
     const t = this.currentTimeSec();
     const match = this.keyframes().find((k) => Math.abs(k.time - t) < 0.08);
     return match ? match.id : null;
+  });
+
+  protected readonly toolbarState = computed<CharacterToolbarState>(() => {
+    const ev = this.evaluated();
+    const st = this.style();
+    return {
+      x: ev.x,
+      y: ev.y,
+      scale: ev.scale,
+      flipX: ev.flipX,
+      expression: ev.expression,
+      animation: ev.animation,
+      armL: ev.armL,
+      armR: ev.armR,
+      legL: ev.legL,
+      legR: ev.legR,
+      emblem: st.emblem,
+      strokeScale: st.strokeScale,
+      colorBase: st.colorBase,
+      colorShade: st.colorShade,
+      colorBlush: st.colorBlush,
+      colorEmblem: st.colorEmblem,
+      strokeColor: st.strokeColor,
+      playbackSpeed: this.playbackSpeed(),
+      isPlaying: this.isPlaying(),
+      speechText: this.speechText(),
+    };
   });
 
   private rafId: number | null = null;
@@ -346,7 +380,7 @@ export class ScenePageComponent implements OnDestroy {
   }
 
   protected setScale(val: number): void {
-    this.updateCurrentProp('scale', Math.max(0.4, Math.min(1.6, val)));
+    this.updateCurrentProp('scale', Math.max(0.4, Math.min(1.8, val)));
   }
 
   protected toggleFlipX(): void {
@@ -403,7 +437,12 @@ export class ScenePageComponent implements OnDestroy {
   }
 
   protected setStyleColor(
-    key: 'colorBase' | 'colorShade' | 'colorBlush' | 'colorEmblem',
+    key:
+      | 'colorBase'
+      | 'colorShade'
+      | 'colorBlush'
+      | 'colorEmblem'
+      | 'strokeColor',
     value: string,
   ): void {
     this.style.update((s) => ({ ...s, [key]: value }));
@@ -411,6 +450,43 @@ export class ScenePageComponent implements OnDestroy {
 
   protected setStrokeScale(value: number): void {
     this.style.update((s) => ({ ...s, strokeScale: value }));
+  }
+
+  protected setPlaybackSpeed(speed: number): void {
+    this.playbackSpeed.set(speed);
+  }
+
+  protected onCharacterDoubleClick(event: MouseEvent): void {
+    event.stopPropagation();
+    this.isPlaying.set(false);
+    this.characterToolbarOpen.set(true);
+  }
+
+  protected resetCharacterToDefault(): void {
+    const base = this.defaultFrame();
+    const t = this.currentTimeSec();
+    const match = this.keyframes().find((k) => Math.abs(k.time - t) < 0.08);
+    if (match) {
+      this.keyframes.update((frames) =>
+        frames.map((f) =>
+          f.id === match.id ? { ...base, id: f.id, time: f.time } : f,
+        ),
+      );
+      this.draftPose.set(null);
+    } else {
+      this.draftPose.set(base);
+    }
+    this.style.set({
+      emblem: 'heart',
+      strokeScale: 1.0,
+      colorBase: '#fdfbf7',
+      colorShade: '#f3c9a6',
+      colorBlush: '#f5b89a',
+      colorEmblem: '#e06558',
+      strokeColor: '#1e1e1e',
+    });
+    this.playbackSpeed.set(1);
+    this.speechText.set('');
   }
 
   // --- Stage Dragging ---

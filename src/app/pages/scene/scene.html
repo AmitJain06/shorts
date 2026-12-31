@@ -31,8 +31,8 @@
           </span>
         </div>
 
-        <!-- Drag Hint -->
-        <div class="stage-hint">Drag character to position</div>
+        <!-- Drag & Double-Click Hint -->
+        <div class="stage-hint">Drag to move &bull; Double-click character for toolbar</div>
 
         <!-- Stage Floor Line for 'stage' bg -->
         @if (stageBg() === 'stage') {
@@ -42,6 +42,7 @@
         <!-- Character Layer -->
         <div
           class="character-actor"
+          [class.toolbar-active]="characterToolbarOpen()"
           [style.left.%]="evaluated().x"
           [style.top.%]="evaluated().y"
           [style.--actor-scale]="evaluated().scale"
@@ -49,6 +50,7 @@
           (pointermove)="onCharacterPointerMove($event)"
           (pointerup)="onCharacterPointerUp()"
           (pointercancel)="onCharacterPointerUp()"
+          (dblclick)="onCharacterDoubleClick($event)"
         >
           @if (speechText().trim()) {
             <div class="speech-bubble">{{ speechText() }}</div>
@@ -71,11 +73,39 @@
             [colorShade]="style().colorShade"
             [colorBlush]="style().colorBlush"
             [colorEmblem]="style().colorEmblem"
+            [strokeColor]="style().strokeColor"
             [animationSpeed]="playbackSpeed()"
             [paused]="!isPlaying() && evaluated().animation === 'none'"
           />
         </div>
       </div>
+
+      @if (characterToolbarOpen()) {
+        <div class="floating-toolbar-anchor">
+          <app-doodle-character-toolbar
+            [state]="toolbarState()"
+            [canSaveKeyframe]="true"
+            [hasNearestKeyframe]="!!nearestKeyframeId()"
+            (xChange)="setX($event)"
+            (yChange)="setY($event)"
+            (scaleChange)="setScale($event)"
+            (flipXToggle)="toggleFlipX()"
+            (expressionChange)="setExpression($event)"
+            (animationChange)="setAnimation($event)"
+            (posePresetApply)="applyPosePreset($event)"
+            (limbChange)="setLimb($event.limb, $event.value)"
+            (emblemChange)="setEmblem($event)"
+            (strokeScaleChange)="setStrokeScale($event)"
+            (colorChange)="setStyleColor($event.key, $event.value)"
+            (speedChange)="setPlaybackSpeed($event)"
+            (playToggle)="togglePlay()"
+            (speechTextChange)="speechText.set($event)"
+            (saveKeyframe)="addOrUpdateKeyframe()"
+            (resetAll)="resetCharacterToDefault()"
+            (closeToolbar)="characterToolbarOpen.set(false)"
+          />
+        </div>
+      }
 
       <!-- Timeline Transport & Scrubber -->
       <div class="timeline-card">

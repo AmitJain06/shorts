@@ -86,9 +86,17 @@
 }
 
 .stage-column {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.floating-toolbar-anchor {
+  position: absolute;
+  top: 52px;
+  right: 16px;
+  z-index: 30;
 }
 
 .stage-canvas {
@@ -184,6 +192,12 @@
   cursor: grab;
   touch-action: none;
   z-index: 4;
+  border-radius: 20px;
+
+  &.toolbar-active {
+    outline: 2px dashed rgba(15, 23, 42, 0.35);
+    outline-offset: 6px;
+  }
 
   &:active {
     cursor: grabbing;

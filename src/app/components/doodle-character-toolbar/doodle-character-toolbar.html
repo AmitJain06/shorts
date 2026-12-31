@@ -1,0 +1,417 @@
+<div
+  class="char-toolbar"
+  role="dialog"
+  aria-label="Character quick toolbar"
+  [style.transform]="
+    'translate(' + dragOffset().x + 'px, ' + dragOffset().y + 'px)'
+  "
+  (pointerdown)="$event.stopPropagation()"
+  (dblclick)="$event.stopPropagation()"
+>
+  <!-- Draggable Header -->
+  <div
+    class="toolbar-header"
+    (pointerdown)="onHeaderPointerDown($event)"
+    (pointermove)="onHeaderPointerMove($event)"
+    (pointerup)="onHeaderPointerUp()"
+    (pointercancel)="onHeaderPointerUp()"
+  >
+    <div class="toolbar-title">
+      <span class="title-dot"></span>
+      <span>Character Toolbar</span>
+    </div>
+    <div class="header-btns">
+      @if (canSaveKeyframe()) {
+        <button
+          type="button"
+          class="mini-action primary"
+          (click)="saveKeyframe.emit()"
+        >
+          {{ hasNearestKeyframe() ? 'Update KF' : '+ Keyframe' }}
+        </button>
+      }
+      <button
+        type="button"
+        class="mini-action"
+        title="Reset character"
+        (click)="resetAll.emit()"
+      >
+        Reset
+      </button>
+      <button
+        type="button"
+        class="close-btn"
+        aria-label="Close character toolbar"
+        (click)="closeToolbar.emit()"
+      >
+        &times;
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="toolbar-tabs">
+    <button
+      type="button"
+      class="tb-tab"
+      [class.active]="activeTab() === 'size-place'"
+      (click)="activeTab.set('size-place')"
+    >
+      Size &amp; Place
+    </button>
+    <button
+      type="button"
+      class="tb-tab"
+      [class.active]="activeTab() === 'posture'"
+      (click)="activeTab.set('posture')"
+    >
+      Posture
+    </button>
+    <button
+      type="button"
+      class="tb-tab"
+      [class.active]="activeTab() === 'features'"
+      (click)="activeTab.set('features')"
+    >
+      All Features
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="toolbar-body">
+    <!-- TAB 1: SIZE & PLACE -->
+    @if (activeTab() === 'size-place') {
+      <div class="tb-section">
+        <div class="tb-row-head">
+          <span>Size</span>
+          <strong>{{ state().scale.toFixed(2) }}x</strong>
+        </div>
+        <input
+          type="range"
+          min="0.4"
+          max="1.8"
+          step="0.05"
+          [value]="state().scale"
+          (input)="scaleChange.emit(+$any($event.target).value)"
+        />
+        <div class="chip-row">
+          @for (sz of sizePresets; track sz.label) {
+            <button
+              type="button"
+              class="tb-chip"
+              [class.active]="Math.abs(state().scale - sz.value) < 0.04"
+              (click)="scaleChange.emit(sz.value)"
+            >
+              {{ sz.label }} ({{ sz.value }}x)
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="tb-section">
+        <div class="tb-row-head">
+          <span>Place X</span>
+          <strong>{{ state().x.toFixed(0) }}%</strong>
+        </div>
+        <input
+          type="range"
+          min="8"
+          max="92"
+          [value]="state().x"
+          (input)="xChange.emit(+$any($event.target).value)"
+        />
+
+        <div class="tb-row-head">
+          <span>Place Y</span>
+          <strong>{{ state().y.toFixed(0) }}%</strong>
+        </div>
+        <input
+          type="range"
+          min="15"
+          max="85"
+          [value]="state().y"
+          (input)="yChange.emit(+$any($event.target).value)"
+        />
+
+        <div class="chip-row">
+          @for (pl of placePresets; track pl.label) {
+            <button
+              type="button"
+              class="tb-chip"
+              (click)="applyPlacePreset(pl.x, pl.y)"
+            >
+              {{ pl.label }}
+            </button>
+          }
+          <button
+            type="button"
+            class="tb-chip"
+            [class.active]="state().flipX"
+            (click)="flipXToggle.emit()"
+          >
+            Flip H
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- TAB 2: POSTURE & ANIMATION -->
+    @if (activeTab() === 'posture') {
+      <div class="tb-section">
+        <div class="tb-row-head">
+          <span>Body Animation</span>
+          <button
+            type="button"
+            class="mini-action"
+            (click)="playToggle.emit()"
+          >
+            {{ state().isPlaying ? 'Pause' : 'Play' }}
+          </button>
+        </div>
+        <div class="grid-4">
+          @for (anim of animations; track anim.id) {
+            <button
+              type="button"
+              class="tb-chip"
+              [class.active]="state().animation === anim.id"
+              (click)="animationChange.emit(anim.id)"
+            >
+              {{ anim.label }}
+            </button>
+          }
+        </div>
+        <div class="chip-row">
+          <span class="sub-label">Speed:</span>
+          @for (spd of speedOptions; track spd) {
+            <button
+              type="button"
+              class="tb-chip"
+              [class.active]="state().playbackSpeed === spd"
+              (click)="speedChange.emit(spd)"
+            >
+              {{ spd }}x
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="tb-section">
+        <div class="tb-row-head">
+          <span>Posture Presets</span>
+          <button type="button" class="mini-action" (click)="resetPose()">
+            Default
+          </button>
+        </div>
+        <div class="chip-row">
+          @for (p of posePresets; track p.id) {
+            <button
+              type="button"
+              class="tb-chip"
+              (click)="posePresetApply.emit(p.id)"
+            >
+              {{ p.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="tb-section">
+        <div class="limb-grid">
+          <div class="limb-item">
+            <div class="tb-row-head">
+              <span>L Arm</span>
+              <strong>{{ state().armL }}&deg;</strong>
+            </div>
+            <input
+              type="range"
+              min="-60"
+              max="60"
+              [value]="state().armL"
+              (input)="
+                limbChange.emit({ limb: 'armL', value: +$any($event.target).value })
+              "
+            />
+          </div>
+
+          <div class="limb-item">
+            <div class="tb-row-head">
+              <span>R Arm</span>
+              <strong>{{ state().armR }}&deg;</strong>
+            </div>
+            <input
+              type="range"
+              min="-60"
+              max="80"
+              [value]="state().armR"
+              (input)="
+                limbChange.emit({ limb: 'armR', value: +$any($event.target).value })
+              "
+            />
+          </div>
+
+          <div class="limb-item">
+            <div class="tb-row-head">
+              <span>L Leg</span>
+              <strong>{{ state().legL }}&deg;</strong>
+            </div>
+            <input
+              type="range"
+              min="-45"
+              max="45"
+              [value]="state().legL"
+              (input)="
+                limbChange.emit({ limb: 'legL', value: +$any($event.target).value })
+              "
+            />
+          </div>
+
+          <div class="limb-item">
+            <div class="tb-row-head">
+              <span>R Leg</span>
+              <strong>{{ state().legR }}&deg;</strong>
+            </div>
+            <input
+              type="range"
+              min="-45"
+              max="45"
+              [value]="state().legR"
+              (input)="
+                limbChange.emit({ limb: 'legR', value: +$any($event.target).value })
+              "
+            />
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- TAB 3: ALL FEATURES (EXPRESSION, EMBLEM, COLORS, LINE, SPEECH) -->
+    @if (activeTab() === 'features') {
+      <div class="tb-section">
+        <div class="tb-row-head"><span>Expression</span></div>
+        <div class="grid-3">
+          @for (exp of expressions; track exp.id) {
+            <button
+              type="button"
+              class="tb-chip"
+              [class.active]="state().expression === exp.id"
+              (click)="expressionChange.emit(exp.id)"
+            >
+              {{ exp.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="tb-section">
+        <div class="tb-row-head"><span>Chest Emblem</span></div>
+        <div class="chip-row">
+          @for (emb of emblems; track emb.id) {
+            <button
+              type="button"
+              class="tb-chip"
+              [class.active]="state().emblem === emb.id"
+              (click)="emblemChange.emit(emb.id)"
+            >
+              {{ emb.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="tb-section">
+        <div class="tb-row-head"><span>Colors</span></div>
+        <div class="color-row">
+          <label class="color-pill" title="Base Fill">
+            <input
+              type="color"
+              [value]="state().colorBase"
+              (input)="
+                colorChange.emit({
+                  key: 'colorBase',
+                  value: $any($event.target).value
+                })
+              "
+            />
+            <span>Base</span>
+          </label>
+          <label class="color-pill" title="Shading">
+            <input
+              type="color"
+              [value]="state().colorShade"
+              (input)="
+                colorChange.emit({
+                  key: 'colorShade',
+                  value: $any($event.target).value
+                })
+              "
+            />
+            <span>Shade</span>
+          </label>
+          <label class="color-pill" title="Blush">
+            <input
+              type="color"
+              [value]="state().colorBlush"
+              (input)="
+                colorChange.emit({
+                  key: 'colorBlush',
+                  value: $any($event.target).value
+                })
+              "
+            />
+            <span>Blush</span>
+          </label>
+          <label class="color-pill" title="Emblem Color">
+            <input
+              type="color"
+              [value]="state().colorEmblem"
+              (input)="
+                colorChange.emit({
+                  key: 'colorEmblem',
+                  value: $any($event.target).value
+                })
+              "
+            />
+            <span>Emblem</span>
+          </label>
+          <label class="color-pill" title="Stroke / Outline">
+            <input
+              type="color"
+              [value]="state().strokeColor"
+              (input)="
+                colorChange.emit({
+                  key: 'strokeColor',
+                  value: $any($event.target).value
+                })
+              "
+            />
+            <span>Outline</span>
+          </label>
+        </div>
+
+        <div class="tb-row-head" style="margin-top: 8px">
+          <span>Line Thickness</span>
+          <strong>{{ state().strokeScale.toFixed(1) }}x</strong>
+        </div>
+        <input
+          type="range"
+          min="0.6"
+          max="1.8"
+          step="0.1"
+          [value]="state().strokeScale"
+          (input)="strokeScaleChange.emit(+$any($event.target).value)"
+        />
+      </div>
+
+      <div class="tb-section">
+        <div class="tb-row-head"><span>Speech Bubble</span></div>
+        <input
+          type="text"
+          class="tb-text-input"
+          placeholder="Type caption..."
+          [value]="state().speechText"
+          (input)="speechTextChange.emit($any($event.target).value)"
+        />
+      </div>
+    }
+  </div>
+</div>
