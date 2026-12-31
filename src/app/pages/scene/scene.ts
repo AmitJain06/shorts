@@ -24,6 +24,7 @@ import {
 } from '../../components/doodle-character-toolbar/doodle-character-toolbar';
 
 export type StageBackground = 'warm' | 'white' | 'grid' | 'dark' | 'stage';
+export type StageAspectRatio = '9:16' | '16:9' | '1:1' | '4:3';
 export type ControlTab = 'timeline' | 'character' | 'style';
 
 export interface SceneKeyframe {
@@ -117,11 +118,22 @@ export class ScenePageComponent implements OnDestroy {
     { id: 'dark', label: 'Dark' },
   ];
 
+  protected readonly aspectRatios: {
+    id: StageAspectRatio;
+    label: string;
+  }[] = [
+    { id: '9:16', label: 'YT Short' },
+    { id: '16:9', label: 'YT Long' },
+    { id: '1:1', label: 'Square' },
+    { id: '4:3', label: 'Classic' },
+  ];
+
   protected readonly durationOptions = [4, 6, 8] as const;
 
   // UI state
   protected readonly activeTab = signal<ControlTab>('timeline');
   protected readonly stageBg = signal<StageBackground>('stage');
+  protected readonly aspectRatio = signal<StageAspectRatio>('16:9');
   protected readonly speechText = signal<string>('');
   protected readonly characterToolbarOpen = signal<boolean>(false);
 

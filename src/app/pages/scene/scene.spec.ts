@@ -38,4 +38,22 @@ describe('ScenePageComponent', () => {
 
     expect(el.querySelector('app-doodle-character-toolbar')).toBeFalsy();
   });
+
+  it('should switch stage aspect ratio between YT Short (9:16) and YT Long (16:9)', () => {
+    const fixture = TestBed.createComponent(ScenePageComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    const stage = el.querySelector('.stage-canvas') as HTMLElement;
+    expect(stage.classList.contains('ratio-16-9')).toBe(true);
+
+    const shortBtn = Array.from(el.querySelectorAll('.ratio-btn')).find((b) =>
+      b.textContent?.includes('YT Short'),
+    ) as HTMLButtonElement;
+    expect(shortBtn).toBeTruthy();
+    shortBtn.click();
+    fixture.detectChanges();
+
+    expect(stage.classList.contains('ratio-9-16')).toBe(true);
+  });
 });

@@ -9,6 +9,21 @@
       </div>
     </div>
 
+    <div class="ratio-switcher" role="group" aria-label="Video aspect ratio">
+      <span class="ratio-label">Ratio</span>
+      @for (r of aspectRatios; track r.id) {
+        <button
+          type="button"
+          class="ratio-btn"
+          [class.active]="aspectRatio() === r.id"
+          (click)="aspectRatio.set(r.id)"
+        >
+          <span class="ratio-name">{{ r.label }}</span>
+          <span class="ratio-tag">{{ r.id }}</span>
+        </button>
+      }
+    </div>
+
     <nav class="header-actions">
       <a routerLink="/yt-short" class="nav-pill">YT Short</a>
       <button type="button" class="btn-primary" (click)="exportSvg()">
@@ -21,15 +36,21 @@
   <main class="scene-workspace">
     <!-- Left: Stage + Timeline -->
     <section class="stage-column">
-      <div #stageEl class="stage-canvas" [class]="'stage-canvas bg-' + stageBg()">
-        <!-- Status Pill -->
-        <div class="status-pill">
-          <span class="dot" [class.playing]="isPlaying()"></span>
-          <span>
-            {{ evaluated().expression }} &bull;
-            {{ currentTimeSec().toFixed(1) }}s / {{ durationSec() }}s
-          </span>
-        </div>
+      <div class="stage-viewport">
+        <div
+          #stageEl
+          class="stage-canvas"
+          [class]="'stage-canvas bg-' + stageBg() + ' ratio-' + aspectRatio().replace(':', '-')"
+        >
+          <!-- Status Pill -->
+          <div class="status-pill">
+            <span class="dot" [class.playing]="isPlaying()"></span>
+            <span>
+              {{ aspectRatio() }} &bull;
+              {{ evaluated().expression }} &bull;
+              {{ currentTimeSec().toFixed(1) }}s / {{ durationSec() }}s
+            </span>
+          </div>
 
         <!-- Drag & Double-Click Hint -->
         <div class="stage-hint">Drag to move &bull; Double-click character for toolbar</div>
@@ -85,6 +106,7 @@
             [animationSpeed]="playbackSpeed()"
             [paused]="!isPlaying() && evaluated().animation === 'none'"
           />
+        </div>
         </div>
       </div>
 
