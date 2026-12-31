@@ -16,60 +16,88 @@
       <!-- LEGS -->
       <g id="leg-left-anim">
         <g id="leg-left-pivot" [attr.transform]="legLTransform()">
-          <line
-            x1="174"
-            y1="312"
-            x2="174"
-            y2="386"
+          <!-- Upper leg (thigh) from hip joint -->
+          <path
+            d="M 174 313 Q 170 336 172 358"
+            fill="none"
             [attr.stroke]="strokeColor()"
             [attr.stroke-width]="sw(3.6)"
             stroke-linecap="round"
           />
-          <g transform="translate(166, 388) rotate(-8)">
-            <ellipse
-              cx="0"
-              cy="0"
-              rx="13"
-              ry="5.8"
-              [attr.fill]="colorBase()"
-              [attr.stroke]="strokeColor()"
-              [attr.stroke-width]="sw(3.2)"
-            />
-            <path
-              d="M -10 -1 A 10 4 0 0 1 8 -2 A 10 4.5 0 0 1 -10 -1 Z"
-              [attr.fill]="colorShade()"
-              opacity="0.65"
-            />
+          <!-- Lower leg & foot from knee joint -->
+          <g id="leg-left-knee-anim">
+            <g id="leg-left-knee-pivot" [attr.transform]="kneeLTransform()">
+              <path
+                d="M 172 358 Q 173 380 172 402"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.6)"
+                stroke-linecap="round"
+              />
+              <!-- Foot attached at ankle joint -->
+              <g id="leg-left-ankle-pivot" [attr.transform]="ankleLTransform()">
+                <g id="foot-left" transform="translate(172, 402) rotate(-6)">
+                  <ellipse
+                    cx="-6"
+                    cy="2"
+                    rx="14"
+                    ry="6"
+                    [attr.fill]="colorBase()"
+                    [attr.stroke]="strokeColor()"
+                    [attr.stroke-width]="sw(3.2)"
+                  />
+                  <path
+                    d="M -17 1 A 11 4 0 0 1 3 0 A 11 4.5 0 0 1 -17 1 Z"
+                    [attr.fill]="colorShade()"
+                    opacity="0.65"
+                  />
+                </g>
+              </g>
+            </g>
           </g>
         </g>
       </g>
 
       <g id="leg-right-anim">
         <g id="leg-right-pivot" [attr.transform]="legRTransform()">
-          <line
-            x1="224"
-            y1="312"
-            x2="238"
-            y2="378"
+          <!-- Upper leg (thigh) from hip joint -->
+          <path
+            d="M 224 313 Q 231 334 236 355"
+            fill="none"
             [attr.stroke]="strokeColor()"
             [attr.stroke-width]="sw(3.6)"
             stroke-linecap="round"
           />
-          <g transform="translate(245, 375) rotate(-32)">
-            <ellipse
-              cx="0"
-              cy="0"
-              rx="13"
-              ry="5.8"
-              [attr.fill]="colorBase()"
-              [attr.stroke]="strokeColor()"
-              [attr.stroke-width]="sw(3.2)"
-            />
-            <path
-              d="M -10 -1 A 10 4 0 0 1 8 -2 A 10 4.5 0 0 1 -10 -1 Z"
-              [attr.fill]="colorShade()"
-              opacity="0.65"
-            />
+          <!-- Lower leg & foot from knee joint -->
+          <g id="leg-right-knee-anim">
+            <g id="leg-right-knee-pivot" [attr.transform]="kneeRTransform()">
+              <path
+                d="M 236 355 Q 241 376 244 396"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.6)"
+                stroke-linecap="round"
+              />
+              <!-- Foot attached at ankle joint -->
+              <g id="leg-right-ankle-pivot" [attr.transform]="ankleRTransform()">
+                <g id="foot-right" transform="translate(244, 396) rotate(-28)">
+                  <ellipse
+                    cx="5"
+                    cy="0"
+                    rx="14"
+                    ry="6"
+                    [attr.fill]="colorBase()"
+                    [attr.stroke]="strokeColor()"
+                    [attr.stroke-width]="sw(3.2)"
+                  />
+                  <path
+                    d="M -6 -1 A 11 4 0 0 1 14 -2 A 11 4.5 0 0 1 -6 -1 Z"
+                    [attr.fill]="colorShade()"
+                    opacity="0.65"
+                  />
+                </g>
+              </g>
+            </g>
           </g>
         </g>
       </g>
@@ -77,44 +105,78 @@
       <!-- ARMS -->
       <g id="arm-left-anim">
         <g id="arm-left-pivot" [attr.transform]="armLTransform()">
+          <!-- Upper arm from shoulder joint -->
           <path
-            d="M 158 218 Q 112 248 148 278"
+            d="M 161 218 Q 144 234 134 252"
             fill="none"
             [attr.stroke]="strokeColor()"
             [attr.stroke-width]="sw(3.5)"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
-          <g transform="translate(148, 281) rotate(130)">
-            <path
-              d="M 0 0 C -9 -6 -12 -18 -2 -20 C 3 -21 6 -16 6 -11 C 9 -14 14 -12 13 -6 C 12 -1 6 3 0 0 Z"
-              [attr.fill]="colorBase()"
-              [attr.stroke]="strokeColor()"
-              [attr.stroke-width]="sw(3)"
-              stroke-linejoin="round"
-            />
+          <!-- Forearm & hand from elbow joint -->
+          <g id="arm-left-elbow-anim">
+            <g id="arm-left-elbow-pivot" [attr.transform]="elbowLTransform()">
+              <path
+                d="M 134 252 Q 137 271 146 288"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.5)"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- 5-finger hand attached at wrist joint -->
+              <g id="arm-left-wrist-pivot" [attr.transform]="wristLTransform()">
+                <g id="hand-left" transform="translate(146, 288) rotate(160)">
+                  <path
+                    d="M -3 0 C -5 -3 -9 -6 -12 -10 C -14 -12 -11 -15 -9 -13 C -7 -11 -6 -10 -6 -13 C -6 -18 -7 -23 -4 -24 C -2 -24 -2 -18 -2 -14 C -1 -19 -1 -26 2 -26 C 4 -26 4 -19 4 -14 C 5 -18 6 -24 8 -23 C 10 -23 9 -17 8 -13 C 10 -16 12 -20 14 -19 C 15 -18 13 -12 10 -8 C 9 -4 6 -2 4 0 Z"
+                    [attr.fill]="colorBase()"
+                    [attr.stroke]="strokeColor()"
+                    [attr.stroke-width]="sw(2.5)"
+                    stroke-linejoin="round"
+                  />
+                </g>
+              </g>
+            </g>
           </g>
         </g>
       </g>
 
       <g id="arm-right-anim">
         <g id="arm-right-pivot" [attr.transform]="armRTransform()">
+          <!-- Upper arm from shoulder joint -->
           <path
-            d="M 240 218 Q 286 196 300 144"
+            d="M 237 218 Q 260 210 278 194"
             fill="none"
             [attr.stroke]="strokeColor()"
             [attr.stroke-width]="sw(3.5)"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
-          <g transform="translate(300, 144) rotate(-25)">
-            <path
-              d="M 0 0 C -8 -6 -13 -16 -5 -22 C 0 -25 5 -20 6 -15 C 9 -20 16 -18 15 -10 C 14 -3 6 4 0 0 Z"
-              [attr.fill]="colorBase()"
-              [attr.stroke]="strokeColor()"
-              [attr.stroke-width]="sw(3)"
-              stroke-linejoin="round"
-            />
+          <!-- Forearm & hand from elbow joint -->
+          <g id="arm-right-elbow-anim">
+            <g id="arm-right-elbow-pivot" [attr.transform]="elbowRTransform()">
+              <path
+                d="M 278 194 Q 294 171 300 144"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.5)"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- 5-finger hand attached at wrist joint -->
+              <g id="arm-right-wrist-pivot" [attr.transform]="wristRTransform()">
+                <g id="hand-right" transform="translate(300, 144) rotate(-20)">
+                  <path
+                    d="M -3 0 C -5 -3 -9 -6 -12 -10 C -14 -12 -11 -15 -9 -13 C -7 -11 -6 -10 -6 -13 C -6 -18 -7 -23 -4 -24 C -2 -24 -2 -18 -2 -14 C -1 -19 -1 -26 2 -26 C 4 -26 4 -19 4 -14 C 5 -18 6 -24 8 -23 C 10 -23 9 -17 8 -13 C 10 -16 12 -20 14 -19 C 15 -18 13 -12 10 -8 C 9 -4 6 -2 4 0 Z"
+                    [attr.fill]="colorBase()"
+                    [attr.stroke]="strokeColor()"
+                    [attr.stroke-width]="sw(2.5)"
+                    stroke-linejoin="round"
+                  />
+                </g>
+              </g>
+            </g>
           </g>
         </g>
       </g>
@@ -203,14 +265,14 @@
 
       <!-- HEAD -->
       <g id="head-group">
-        <ellipse cx="200" cy="144" rx="76" ry="70" [attr.fill]="colorBase()" />
+        <ellipse cx="200" cy="136" rx="80" ry="74" [attr.fill]="colorBase()" />
         <path
-          d="M 196 75 C 150 76 124 108 124 144 C 124 182 152 212 196 214 C 166 206 144 178 144 144 C 144 108 164 82 196 75 Z"
+          d="M 196 63 C 148 64 120 98 120 136 C 120 176 150 208 196 210 C 164 202 141 172 141 136 C 141 98 162 70 196 63 Z"
           [attr.fill]="colorShade()"
           opacity="0.62"
         />
         <path
-          d="M 182 76 C 232 69 276 100 276 144 C 276 188 238 214 198 214 C 154 214 124 184 124 144 C 124 112 142 84 176 77"
+          d="M 181 64 C 234 57 280 90 280 136 C 280 183 240 210 198 210 C 152 210 120 178 120 136 C 120 102 139 73 175 65"
           fill="none"
           [attr.stroke]="strokeColor()"
           [attr.stroke-width]="sw(3.8)"
@@ -218,13 +280,13 @@
         />
 
         <!-- Blush Cheeks -->
-        <g transform="translate(157, 160) rotate(-6)">
-          <ellipse cx="0" cy="0" rx="11" ry="6" [attr.fill]="colorBlush()" opacity="0.85" />
+        <g transform="translate(155, 152) rotate(-6)">
+          <ellipse cx="0" cy="0" rx="11.5" ry="6.2" [attr.fill]="colorBlush()" opacity="0.85" />
           <line x1="-3.5" y1="-2" x2="-5" y2="2" [attr.stroke]="strokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
           <line x1="2" y1="-2" x2="0.5" y2="2" [attr.stroke]="strokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
         </g>
-        <g transform="translate(242, 146) rotate(-6)">
-          <ellipse cx="0" cy="0" rx="11" ry="6" [attr.fill]="colorBlush()" opacity="0.85" />
+        <g transform="translate(244, 138) rotate(-6)">
+          <ellipse cx="0" cy="0" rx="11.5" ry="6.2" [attr.fill]="colorBlush()" opacity="0.85" />
           <line x1="-3.5" y1="-2" x2="-5" y2="2" [attr.stroke]="strokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
           <line x1="2" y1="-2" x2="0.5" y2="2" [attr.stroke]="strokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
         </g>
@@ -233,10 +295,10 @@
         <g id="face-expression">
           @switch (expression()) {
             @case ('happy') {
-              <ellipse cx="169" cy="142" rx="4.2" ry="6.2" [attr.fill]="strokeColor()" />
-              <ellipse cx="229" cy="133" rx="4.2" ry="6.2" [attr.fill]="strokeColor()" />
+              <ellipse cx="168" cy="134" rx="4.4" ry="6.5" [attr.fill]="strokeColor()" />
+              <ellipse cx="230" cy="125" rx="4.4" ry="6.5" [attr.fill]="strokeColor()" />
               <path
-                d="M 189 152 Q 203 163 215 147"
+                d="M 189 144 Q 203 155 215 139"
                 fill="none"
                 [attr.stroke]="strokeColor()"
                 [attr.stroke-width]="sw(3.2)"
@@ -244,16 +306,16 @@
               />
             }
             @case ('winking') {
-              <ellipse cx="169" cy="142" rx="4.2" ry="6.2" [attr.fill]="strokeColor()" />
+              <ellipse cx="168" cy="134" rx="4.4" ry="6.5" [attr.fill]="strokeColor()" />
               <path
-                d="M 222 136 Q 229 127 236 135"
+                d="M 223 128 Q 230 119 237 127"
                 fill="none"
                 [attr.stroke]="strokeColor()"
                 [attr.stroke-width]="sw(3.2)"
                 stroke-linecap="round"
               />
               <path
-                d="M 189 152 Q 204 164 216 146"
+                d="M 189 144 Q 204 156 216 138"
                 fill="none"
                 [attr.stroke]="strokeColor()"
                 [attr.stroke-width]="sw(3.2)"
@@ -261,13 +323,13 @@
               />
             }
             @case ('surprised') {
-              <ellipse cx="169" cy="140" rx="5" ry="7.2" [attr.fill]="strokeColor()" />
-              <ellipse cx="229" cy="131" rx="5" ry="7.2" [attr.fill]="strokeColor()" />
+              <ellipse cx="168" cy="132" rx="5.2" ry="7.4" [attr.fill]="strokeColor()" />
+              <ellipse cx="230" cy="123" rx="5.2" ry="7.4" [attr.fill]="strokeColor()" />
               <ellipse
                 cx="202"
-                cy="154"
-                rx="6.5"
-                ry="7.5"
+                cy="146"
+                rx="6.8"
+                ry="7.8"
                 fill="none"
                 [attr.stroke]="strokeColor()"
                 [attr.stroke-width]="sw(3.2)"
@@ -275,21 +337,21 @@
             }
             @case ('sleepy') {
               <path
-                d="M 161 142 Q 169 149 177 141"
+                d="M 160 134 Q 168 141 176 133"
                 fill="none"
                 [attr.stroke]="strokeColor()"
                 [attr.stroke-width]="sw(3.2)"
                 stroke-linecap="round"
               />
               <path
-                d="M 221 134 Q 229 141 237 132"
+                d="M 222 126 Q 230 133 238 124"
                 fill="none"
                 [attr.stroke]="strokeColor()"
                 [attr.stroke-width]="sw(3.2)"
                 stroke-linecap="round"
               />
               <path
-                d="M 193 153 Q 202 156 211 151"
+                d="M 193 145 Q 202 148 211 143"
                 fill="none"
                 [attr.stroke]="strokeColor()"
                 [attr.stroke-width]="sw(3.2)"
@@ -298,21 +360,21 @@
             }
             @case ('excited') {
               <path
-                d="M 162 145 Q 169 131 176 144"
+                d="M 161 137 Q 168 123 175 136"
                 fill="none"
                 [attr.stroke]="strokeColor()"
                 [attr.stroke-width]="sw(3.2)"
                 stroke-linecap="round"
               />
               <path
-                d="M 222 137 Q 229 123 236 136"
+                d="M 223 129 Q 230 115 237 128"
                 fill="none"
                 [attr.stroke]="strokeColor()"
                 [attr.stroke-width]="sw(3.2)"
                 stroke-linecap="round"
               />
               <path
-                d="M 188 150 Q 203 168 216 146 Z"
+                d="M 188 142 Q 203 160 216 138 Z"
                 fill="#e06558"
                 [attr.stroke]="strokeColor()"
                 [attr.stroke-width]="sw(2.6)"
@@ -320,10 +382,10 @@
               />
             }
             @case ('shy') {
-              <ellipse cx="171" cy="144" rx="3.8" ry="5.5" [attr.fill]="strokeColor()" />
-              <ellipse cx="227" cy="135" rx="3.8" ry="5.5" [attr.fill]="strokeColor()" />
+              <ellipse cx="170" cy="136" rx="4" ry="5.8" [attr.fill]="strokeColor()" />
+              <ellipse cx="228" cy="127" rx="4" ry="5.8" [attr.fill]="strokeColor()" />
               <path
-                d="M 196 154 Q 201 159 206 153"
+                d="M 196 146 Q 201 151 206 145"
                 fill="none"
                 [attr.stroke]="strokeColor()"
                 [attr.stroke-width]="sw(2.9)"

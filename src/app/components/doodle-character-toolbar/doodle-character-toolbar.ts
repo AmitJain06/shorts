@@ -7,10 +7,12 @@ import {
 } from '@angular/core';
 import {
   DOODLE_EXPRESSION_LABELS,
+  DOODLE_LIMB_CONTROLS,
   DOODLE_POSE_PRESETS,
   DoodleAnimation,
   DoodleEmblem,
   DoodleExpression,
+  DoodleLimbKey,
   DoodlePoseName,
 } from '../doodle-character/doodle-character';
 
@@ -24,9 +26,17 @@ export interface CharacterToolbarState {
   expression: DoodleExpression;
   animation: DoodleAnimation;
   armL: number;
+  elbowL: number;
+  wristL: number;
   armR: number;
+  elbowR: number;
+  wristR: number;
   legL: number;
+  kneeL: number;
+  ankleL: number;
   legR: number;
+  kneeR: number;
+  ankleR: number;
   emblem: DoodleEmblem;
   strokeScale: number;
   colorBase: string;
@@ -60,7 +70,7 @@ export class DoodleCharacterToolbarComponent {
   readonly animationChange = output<DoodleAnimation>();
   readonly posePresetApply = output<DoodlePoseName>();
   readonly limbChange = output<{
-    limb: 'armL' | 'armR' | 'legL' | 'legR';
+    limb: DoodleLimbKey;
     value: number;
   }>();
   readonly emblemChange = output<DoodleEmblem>();
@@ -109,6 +119,8 @@ export class DoodleCharacterToolbarComponent {
     id,
     label: DOODLE_POSE_PRESETS[id].label,
   }));
+
+  protected readonly limbControls = DOODLE_LIMB_CONTROLS;
 
   protected readonly animations: { id: DoodleAnimation; label: string }[] = [
     { id: 'none', label: 'Still' },

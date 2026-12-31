@@ -217,69 +217,26 @@
 
       <div class="tb-section">
         <div class="limb-grid">
-          <div class="limb-item">
-            <div class="tb-row-head">
-              <span>L Arm</span>
-              <strong>{{ state().armL }}&deg;</strong>
+          @for (ctrl of limbControls; track ctrl.key) {
+            <div class="limb-item">
+              <div class="tb-row-head">
+                <span>{{ ctrl.label }}</span>
+                <strong>{{ state()[ctrl.key] }}&deg;</strong>
+              </div>
+              <input
+                type="range"
+                [min]="ctrl.min"
+                [max]="ctrl.max"
+                [value]="state()[ctrl.key]"
+                (input)="
+                  limbChange.emit({
+                    limb: ctrl.key,
+                    value: +$any($event.target).value
+                  })
+                "
+              />
             </div>
-            <input
-              type="range"
-              min="-60"
-              max="60"
-              [value]="state().armL"
-              (input)="
-                limbChange.emit({ limb: 'armL', value: +$any($event.target).value })
-              "
-            />
-          </div>
-
-          <div class="limb-item">
-            <div class="tb-row-head">
-              <span>R Arm</span>
-              <strong>{{ state().armR }}&deg;</strong>
-            </div>
-            <input
-              type="range"
-              min="-60"
-              max="80"
-              [value]="state().armR"
-              (input)="
-                limbChange.emit({ limb: 'armR', value: +$any($event.target).value })
-              "
-            />
-          </div>
-
-          <div class="limb-item">
-            <div class="tb-row-head">
-              <span>L Leg</span>
-              <strong>{{ state().legL }}&deg;</strong>
-            </div>
-            <input
-              type="range"
-              min="-45"
-              max="45"
-              [value]="state().legL"
-              (input)="
-                limbChange.emit({ limb: 'legL', value: +$any($event.target).value })
-              "
-            />
-          </div>
-
-          <div class="limb-item">
-            <div class="tb-row-head">
-              <span>R Leg</span>
-              <strong>{{ state().legR }}&deg;</strong>
-            </div>
-            <input
-              type="range"
-              min="-45"
-              max="45"
-              [value]="state().legR"
-              (input)="
-                limbChange.emit({ limb: 'legR', value: +$any($event.target).value })
-              "
-            />
-          </div>
+          }
         </div>
       </div>
     }

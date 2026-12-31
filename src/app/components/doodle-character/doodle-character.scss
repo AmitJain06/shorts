@@ -41,7 +41,17 @@
     transform: rotate(0deg);
   }
   50% {
-    transform: rotate(-16deg);
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes waveForearm {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-14deg);
   }
 }
 
@@ -117,14 +127,39 @@
   }
 }
 
+@keyframes walkKneeL {
+  0%,
+  100% {
+    transform: rotate(6deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes walkKneeR {
+  0%,
+  100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
 .anim-idle #character-root {
   transform-origin: 200px 360px;
   animation: idleBounce calc(2.6s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-idle #arm-right-anim {
-  transform-origin: 240px 218px;
+  transform-origin: 237px 218px;
   animation: waveArm calc(1.4s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
+.anim-idle #arm-right-elbow-anim {
+  transform-origin: 278px 194px;
+  animation: waveForearm calc(1.4s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-jump #character-root {
@@ -139,29 +174,43 @@
 }
 
 .anim-walk #leg-left-anim {
-  transform-origin: 174px 312px;
+  transform-origin: 174px 313px;
   animation: walkLegL calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
+.anim-walk #leg-left-knee-anim {
+  transform-origin: 172px 358px;
+  animation: walkKneeL calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
 .anim-walk #leg-right-anim {
-  transform-origin: 224px 312px;
+  transform-origin: 224px 313px;
   animation: walkLegR calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
+.anim-walk #leg-right-knee-anim {
+  transform-origin: 236px 355px;
+  animation: walkKneeR calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
 .anim-walk #arm-left-anim {
-  transform-origin: 158px 218px;
+  transform-origin: 161px 218px;
   animation: walkArmL calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #arm-right-anim {
-  transform-origin: 240px 218px;
+  transform-origin: 237px 218px;
   animation: walkArmR calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .is-paused #character-root,
 .is-paused #arm-right-anim,
+.is-paused #arm-right-elbow-anim,
 .is-paused #arm-left-anim,
+.is-paused #arm-left-elbow-anim,
 .is-paused #leg-left-anim,
-.is-paused #leg-right-anim {
+.is-paused #leg-left-knee-anim,
+.is-paused #leg-right-anim,
+.is-paused #leg-right-knee-anim {
   animation-play-state: paused !important;
 }

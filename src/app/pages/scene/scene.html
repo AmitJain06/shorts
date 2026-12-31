@@ -63,9 +63,17 @@
             [expression]="evaluated().expression"
             [animation]="evaluated().animation"
             [armL]="evaluated().armL"
+            [elbowL]="evaluated().elbowL"
+            [wristL]="evaluated().wristL"
             [armR]="evaluated().armR"
+            [elbowR]="evaluated().elbowR"
+            [wristR]="evaluated().wristR"
             [legL]="evaluated().legL"
+            [kneeL]="evaluated().kneeL"
+            [ankleL]="evaluated().ankleL"
             [legR]="evaluated().legR"
+            [kneeR]="evaluated().kneeR"
+            [ankleR]="evaluated().ankleR"
             [flipX]="evaluated().flipX"
             [emblem]="style().emblem"
             [strokeScale]="style().strokeScale"
@@ -393,61 +401,21 @@
           </div>
 
           <div class="sliders-box">
-            <div class="slider-row">
-              <div class="slider-label">
-                <span>Left Arm</span>
-                <span>{{ evaluated().armL }}&deg;</span>
+            @for (ctrl of limbControls; track ctrl.key) {
+              <div class="slider-row">
+                <div class="slider-label">
+                  <span>{{ ctrl.label }}</span>
+                  <span>{{ evaluated()[ctrl.key] }}&deg;</span>
+                </div>
+                <input
+                  type="range"
+                  [min]="ctrl.min"
+                  [max]="ctrl.max"
+                  [value]="evaluated()[ctrl.key]"
+                  (input)="setLimb(ctrl.key, +$any($event.target).value)"
+                />
               </div>
-              <input
-                type="range"
-                min="-60"
-                max="60"
-                [value]="evaluated().armL"
-                (input)="setLimb('armL', +$any($event.target).value)"
-              />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-label">
-                <span>Right Arm</span>
-                <span>{{ evaluated().armR }}&deg;</span>
-              </div>
-              <input
-                type="range"
-                min="-60"
-                max="80"
-                [value]="evaluated().armR"
-                (input)="setLimb('armR', +$any($event.target).value)"
-              />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-label">
-                <span>Left Leg</span>
-                <span>{{ evaluated().legL }}&deg;</span>
-              </div>
-              <input
-                type="range"
-                min="-45"
-                max="45"
-                [value]="evaluated().legL"
-                (input)="setLimb('legL', +$any($event.target).value)"
-              />
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-label">
-                <span>Right Leg</span>
-                <span>{{ evaluated().legR }}&deg;</span>
-              </div>
-              <input
-                type="range"
-                min="-45"
-                max="45"
-                [value]="evaluated().legR"
-                (input)="setLimb('legR', +$any($event.target).value)"
-              />
-            </div>
+            }
           </div>
         </div>
 

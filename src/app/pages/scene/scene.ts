@@ -9,11 +9,13 @@ import {
 import { RouterLink } from '@angular/router';
 import {
   DOODLE_EXPRESSION_LABELS,
+  DOODLE_LIMB_CONTROLS,
   DOODLE_POSE_PRESETS,
   DoodleAnimation,
   DoodleCharacterComponent,
   DoodleEmblem,
   DoodleExpression,
+  DoodleLimbKey,
   DoodlePoseName,
 } from '../../components/doodle-character/doodle-character';
 import {
@@ -34,9 +36,17 @@ export interface SceneKeyframe {
   expression: DoodleExpression;
   animation: DoodleAnimation;
   armL: number;
+  elbowL: number;
+  wristL: number;
   armR: number;
+  elbowR: number;
+  wristR: number;
   legL: number;
+  kneeL: number;
+  ankleL: number;
   legR: number;
+  kneeR: number;
+  ankleR: number;
   easing: 'linear' | 'easeInOut';
 }
 
@@ -81,6 +91,8 @@ export class ScenePageComponent implements OnDestroy {
     id,
     label: DOODLE_POSE_PRESETS[id].label,
   }));
+
+  protected readonly limbControls = DOODLE_LIMB_CONTROLS;
 
   protected readonly animations: { id: DoodleAnimation; label: string }[] = [
     { id: 'none', label: 'Still' },
@@ -184,9 +196,17 @@ export class ScenePageComponent implements OnDestroy {
       expression: prev.expression,
       animation: prev.animation,
       armL: Math.round(lerp(prev.armL, next.armL, ratio)),
+      elbowL: Math.round(lerp(prev.elbowL, next.elbowL, ratio)),
+      wristL: Math.round(lerp(prev.wristL, next.wristL, ratio)),
       armR: Math.round(lerp(prev.armR, next.armR, ratio)),
+      elbowR: Math.round(lerp(prev.elbowR, next.elbowR, ratio)),
+      wristR: Math.round(lerp(prev.wristR, next.wristR, ratio)),
       legL: Math.round(lerp(prev.legL, next.legL, ratio)),
+      kneeL: Math.round(lerp(prev.kneeL, next.kneeL, ratio)),
+      ankleL: Math.round(lerp(prev.ankleL, next.ankleL, ratio)),
       legR: Math.round(lerp(prev.legR, next.legR, ratio)),
+      kneeR: Math.round(lerp(prev.kneeR, next.kneeR, ratio)),
+      ankleR: Math.round(lerp(prev.ankleR, next.ankleR, ratio)),
       easing: prev.easing,
     };
   });
@@ -208,9 +228,17 @@ export class ScenePageComponent implements OnDestroy {
       expression: ev.expression,
       animation: ev.animation,
       armL: ev.armL,
+      elbowL: ev.elbowL,
+      wristL: ev.wristL,
       armR: ev.armR,
+      elbowR: ev.elbowR,
+      wristR: ev.wristR,
       legL: ev.legL,
+      kneeL: ev.kneeL,
+      ankleL: ev.ankleL,
       legR: ev.legR,
+      kneeR: ev.kneeR,
+      ankleR: ev.ankleR,
       emblem: st.emblem,
       strokeScale: st.strokeScale,
       colorBase: st.colorBase,
@@ -405,9 +433,17 @@ export class ScenePageComponent implements OnDestroy {
     const updated: Omit<SceneKeyframe, 'id' | 'time'> = {
       ...base,
       armL: p.armL,
+      elbowL: 0,
+      wristL: 0,
       armR: p.armR,
+      elbowR: 0,
+      wristR: 0,
       legL: p.legL,
+      kneeL: 0,
+      ankleL: 0,
       legR: p.legR,
+      kneeR: 0,
+      ankleR: 0,
     };
     const t = this.currentTimeSec();
     const match = this.keyframes().find((k) => Math.abs(k.time - t) < 0.08);
@@ -423,10 +459,7 @@ export class ScenePageComponent implements OnDestroy {
     }
   }
 
-  protected setLimb(
-    limb: 'armL' | 'armR' | 'legL' | 'legR',
-    value: number,
-  ): void {
+  protected setLimb(limb: DoodleLimbKey, value: number): void {
     this.updateCurrentProp(limb, value);
   }
 
@@ -697,9 +730,17 @@ export class ScenePageComponent implements OnDestroy {
       expression: 'happy',
       animation: 'idle',
       armL: 0,
+      elbowL: 0,
+      wristL: 0,
       armR: 0,
+      elbowR: 0,
+      wristR: 0,
       legL: 0,
+      kneeL: 0,
+      ankleL: 0,
       legR: -18,
+      kneeR: 0,
+      ankleR: 0,
       easing: 'easeInOut',
     };
   }
