@@ -1,0 +1,283 @@
+<div class="yt-short-page" [class.record-mode]="isRecordMode()">
+  <header class="top-bar">
+    <div class="brand">
+      <span class="ratio-pill">9:14</span>
+      <span class="brand-title">YouTube Shorts Animation Stage</span>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="ctrl-btn" (click)="togglePlay()">
+        {{ isPlaying() ? 'Pause' : 'Play' }}
+      </button>
+      <button type="button" class="ctrl-btn" (click)="restart()">
+        Restart
+      </button>
+      <button
+        type="button"
+        class="ctrl-btn"
+        [class.active]="showShortsUi()"
+        (click)="toggleShortsUi()"
+      >
+        {{ showShortsUi() ? 'Hide YT UI' : 'Show YT UI' }}
+      </button>
+      <button
+        type="button"
+        class="ctrl-btn record-toggle"
+        [class.active]="selectionActive()"
+        (click)="toggleSelectionMode()"
+      >
+        {{ selectionActive() ? 'Close 9:14 Selector' : 'Select Area (9:14)' }}
+      </button>
+    </div>
+  </header>
+
+  <main class="stage-area">
+    <section
+      #shortFrame
+      class="short-frame"
+      [class.paused]="!isPlaying()"
+      [style.--scene-accent]="activeScene().accent"
+      aria-label="YouTube Short 9:14 animation canvas"
+    >
+      <!-- Top segmented progress bar -->
+      <div class="progress-segments" aria-hidden="true">
+        @for (scene of scenes; track scene.id; let idx = $index) {
+          <div class="segment-track">
+            <div
+              class="segment-fill"
+              [style.width.%]="
+                idx < activeSceneIndex()
+                  ? 100
+                  : idx === activeSceneIndex()
+                    ? progress()
+                    : 0
+              "
+            ></div>
+          </div>
+        }
+      </div>
+
+      <!-- Animated background glow & doodle grid -->
+      <div class="doodle-bg" aria-hidden="true">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="grid-overlay"></div>
+      </div>
+
+      <!-- Animated SVG Doodle Canvas -->
+      <div class="animation-stage">
+        <svg
+          class="doodle-svg"
+          viewBox="0 0 360 420"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <circle
+            class="draw-circle"
+            cx="180"
+            cy="195"
+            r="108"
+            stroke="var(--scene-accent)"
+            stroke-width="4"
+            stroke-linecap="round"
+            stroke-dasharray="680"
+          />
+
+          <path
+            class="draw-wave"
+            d="M42 290 C 90 245, 130 335, 180 290 C 230 245, 270 335, 318 290"
+            stroke="#ffffff"
+            stroke-width="4"
+            stroke-linecap="round"
+            stroke-dasharray="420"
+          />
+
+          <path
+            class="draw-sparkle sparkle-left"
+            d="M78 104 L84 120 L100 126 L84 132 L78 148 L72 132 L56 126 L72 120 Z"
+            stroke="#fde047"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+          />
+          <path
+            class="draw-sparkle sparkle-right"
+            d="M286 88 L291 100 L303 105 L291 110 L286 122 L281 110 L269 105 L281 100 Z"
+            stroke="#38bdf8"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+          />
+
+          <path
+            class="draw-play"
+            d="M158 156 L220 195 L158 234 Z"
+            stroke="#ffffff"
+            stroke-width="4.5"
+            stroke-linejoin="round"
+            fill="color-mix(in srgb, var(--scene-accent) 28%, transparent)"
+          />
+        </svg>
+
+        <div class="caption-card" [attr.data-scene]="activeScene().id">
+          <span class="scene-badge">{{ activeScene().badge }}</span>
+          <h1 class="scene-title">{{ activeScene().title }}</h1>
+          <p class="scene-subtitle">{{ activeScene().subtitle }}</p>
+        </div>
+      </div>
+
+      @if (showShortsUi()) {
+        <div class="shorts-overlay">
+          <div class="shorts-meta">
+            <div class="channel-row">
+              <div class="avatar">DS</div>
+              <span class="handle">@doodlestudio</span>
+              <span class="sub-chip">Subscribe</span>
+            </div>
+            <p class="short-desc">
+              9:14 Vertical Animation Preview #shorts #animation
+            </p>
+          </div>
+
+          <div class="shorts-actions">
+            <button
+              type="button"
+              class="action-btn"
+              [class.liked]="liked()"
+              (click)="toggleLike()"
+              aria-label="Like"
+            >
+              <span class="icon">♥</span>
+              <span class="count">{{ liked() ? '12.5K' : '12.4K' }}</span>
+            </button>
+            <div class="action-item" aria-hidden="true">
+              <span class="icon">💬</span>
+              <span class="count">348</span>
+            </div>
+            <div class="action-item" aria-hidden="true">
+              <span class="icon">↗</span>
+              <span class="count">Share</span>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+
+    <nav class="scene-switcher" aria-label="Animation scenes">
+      @for (scene of scenes; track scene.id; let idx = $index) {
+        <button
+          type="button"
+          class="scene-pill"
+          [class.active]="idx === activeSceneIndex()"
+          (click)="selectScene(idx)"
+        >
+          {{ scene.badge }}
+        </button>
+      }
+    </nav>
+  </main>
+
+  <!-- 9:14 Area Selection Overlay + FPS Recorder Dock -->
+  @if (selectionActive() && !isRecordMode()) {
+    <div class="selection-backdrop" aria-label="9:14 recording area selector">
+      <div
+        class="selection-box"
+        [style.left.px]="selection().x"
+        [style.top.px]="selection().y"
+        [style.width.px]="selection().width"
+        [style.height.px]="selection().height"
+        (pointerdown)="startMove($event)"
+      >
+        <div class="selection-info">
+          9:14 · {{ selection().width }}×{{ selection().height }}
+        </div>
+
+        <button
+          type="button"
+          class="handle nw"
+          aria-label="Resize top left"
+          (pointerdown)="startResize('nw', $event)"
+        ></button>
+        <button
+          type="button"
+          class="handle ne"
+          aria-label="Resize top right"
+          (pointerdown)="startResize('ne', $event)"
+        ></button>
+        <button
+          type="button"
+          class="handle sw"
+          aria-label="Resize bottom left"
+          (pointerdown)="startResize('sw', $event)"
+        ></button>
+        <button
+          type="button"
+          class="handle se"
+          aria-label="Resize bottom right"
+          (pointerdown)="startResize('se', $event)"
+        ></button>
+      </div>
+
+      <aside class="recorder-dock">
+        <div class="dock-group">
+          <span class="dock-label">Size (9:14)</span>
+          <input
+            type="range"
+            min="180"
+            max="540"
+            step="9"
+            [value]="selection().width"
+            (input)="onScaleSlider($event)"
+            aria-label="Scale 9:14 selection"
+          />
+          <button type="button" class="dock-btn" (click)="snapToStage()">
+            Snap
+          </button>
+        </div>
+
+        <div class="dock-group">
+          <span class="dock-label">FPS</span>
+          @for (fps of fpsOptions; track fps) {
+            <button
+              type="button"
+              class="dock-btn"
+              [class.active]="selectedFps() === fps"
+              (click)="setFps(fps)"
+            >
+              {{ fps }}
+            </button>
+          }
+        </div>
+
+        <div class="dock-group">
+          <span class="dock-label">Duration</span>
+          @for (sec of durationOptions; track sec) {
+            <button
+              type="button"
+              class="dock-btn"
+              [class.active]="durationSec() === sec"
+              (click)="setDuration(sec)"
+            >
+              {{ sec }}s
+            </button>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="record-btn"
+          [disabled]="isRecording()"
+          (click)="recordSelectedArea()"
+        >
+          {{ isRecording() ? 'Recording...' : 'Record MP4' }}
+        </button>
+
+        @if (recordStatus()) {
+          <span class="status-msg">{{ recordStatus() }}</span>
+        }
+        @if (recordError()) {
+          <span class="error-msg">{{ recordError() }}</span>
+        }
+      </aside>
+    </div>
+  }
+</div>
