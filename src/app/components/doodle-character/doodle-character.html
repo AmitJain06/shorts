@@ -1,0 +1,338 @@
+<div
+  class="doodle-wrapper"
+  [class.anim-idle]="animation() === 'idle'"
+  [class.anim-walk]="animation() === 'walk'"
+  [class.anim-jump]="animation() === 'jump'"
+  [class.is-paused]="paused()"
+  [class.is-flipped]="flipX()"
+  [style.--anim-speed]="animationSpeed()"
+>
+  <svg
+    viewBox="0 0 400 440"
+    class="doodle-svg"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <g id="character-root">
+      <!-- LEGS -->
+      <g id="leg-left-anim">
+        <g id="leg-left-pivot" [attr.transform]="legLTransform()">
+          <line
+            x1="174"
+            y1="312"
+            x2="174"
+            y2="386"
+            [attr.stroke]="strokeColor()"
+            [attr.stroke-width]="sw(3.6)"
+            stroke-linecap="round"
+          />
+          <g transform="translate(166, 388) rotate(-8)">
+            <ellipse
+              cx="0"
+              cy="0"
+              rx="13"
+              ry="5.8"
+              [attr.fill]="colorBase()"
+              [attr.stroke]="strokeColor()"
+              [attr.stroke-width]="sw(3.2)"
+            />
+            <path
+              d="M -10 -1 A 10 4 0 0 1 8 -2 A 10 4.5 0 0 1 -10 -1 Z"
+              [attr.fill]="colorShade()"
+              opacity="0.65"
+            />
+          </g>
+        </g>
+      </g>
+
+      <g id="leg-right-anim">
+        <g id="leg-right-pivot" [attr.transform]="legRTransform()">
+          <line
+            x1="224"
+            y1="312"
+            x2="238"
+            y2="378"
+            [attr.stroke]="strokeColor()"
+            [attr.stroke-width]="sw(3.6)"
+            stroke-linecap="round"
+          />
+          <g transform="translate(245, 375) rotate(-32)">
+            <ellipse
+              cx="0"
+              cy="0"
+              rx="13"
+              ry="5.8"
+              [attr.fill]="colorBase()"
+              [attr.stroke]="strokeColor()"
+              [attr.stroke-width]="sw(3.2)"
+            />
+            <path
+              d="M -10 -1 A 10 4 0 0 1 8 -2 A 10 4.5 0 0 1 -10 -1 Z"
+              [attr.fill]="colorShade()"
+              opacity="0.65"
+            />
+          </g>
+        </g>
+      </g>
+
+      <!-- ARMS -->
+      <g id="arm-left-anim">
+        <g id="arm-left-pivot" [attr.transform]="armLTransform()">
+          <path
+            d="M 158 218 Q 112 248 148 278"
+            fill="none"
+            [attr.stroke]="strokeColor()"
+            [attr.stroke-width]="sw(3.5)"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <g transform="translate(148, 281) rotate(130)">
+            <path
+              d="M 0 0 C -9 -6 -12 -18 -2 -20 C 3 -21 6 -16 6 -11 C 9 -14 14 -12 13 -6 C 12 -1 6 3 0 0 Z"
+              [attr.fill]="colorBase()"
+              [attr.stroke]="strokeColor()"
+              [attr.stroke-width]="sw(3)"
+              stroke-linejoin="round"
+            />
+          </g>
+        </g>
+      </g>
+
+      <g id="arm-right-anim">
+        <g id="arm-right-pivot" [attr.transform]="armRTransform()">
+          <path
+            d="M 240 218 Q 286 196 300 144"
+            fill="none"
+            [attr.stroke]="strokeColor()"
+            [attr.stroke-width]="sw(3.5)"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <g transform="translate(300, 144) rotate(-25)">
+            <path
+              d="M 0 0 C -8 -6 -13 -16 -5 -22 C 0 -25 5 -20 6 -15 C 9 -20 16 -18 15 -10 C 14 -3 6 4 0 0 Z"
+              [attr.fill]="colorBase()"
+              [attr.stroke]="strokeColor()"
+              [attr.stroke-width]="sw(3)"
+              stroke-linejoin="round"
+            />
+          </g>
+        </g>
+      </g>
+
+      <!-- TORSO -->
+      <g id="torso-group">
+        <path
+          d="M 164 206 C 154 248 144 282 150 302 C 158 320 240 322 250 302 C 258 282 246 244 234 206 Z"
+          [attr.fill]="colorBase()"
+        />
+        <path
+          d="M 164 206 C 154 248 144 282 150 302 C 156 314 176 317 174 300 C 171 278 178 242 184 206 Z"
+          [attr.fill]="colorShade()"
+          opacity="0.58"
+        />
+        <path
+          d="M 164 208 C 154 248 144 282 150 302 C 157 318 228 321 246 306 C 259 292 248 246 234 208"
+          fill="none"
+          [attr.stroke]="strokeColor()"
+          [attr.stroke-width]="sw(3.6)"
+          stroke-linecap="round"
+        />
+
+        <!-- Chest Emblem -->
+        <g id="emblem-container" transform="translate(212, 248)">
+          @switch (emblem()) {
+            @case ('heart') {
+              <path
+                d="M 0 14 L 1 -18"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 1 -8 Q -8 -16 -3 -20 Q 1 -17 1 -8 Z"
+                fill="#92b56e"
+                [attr.stroke]="strokeColor()"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M 1 -5 Q 11 -13 13 -7 Q 9 -2 1 -5 Z"
+                fill="#92b56e"
+                [attr.stroke]="strokeColor()"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M 0 10 C -11 2 -11 -9 -4 -9 C -1 -9 0 -6 0 -4 C 0 -6 1 -9 4 -9 C 11 -9 11 2 0 10 Z"
+                [attr.fill]="colorEmblem()"
+                [attr.stroke]="strokeColor()"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            }
+            @case ('star') {
+              <polygon
+                points="0,-13 4,-4 13,-3 6,3 8,12 0,7 -8,12 -6,3 -13,-3 -4,-4"
+                [attr.fill]="colorEmblem()"
+                [attr.stroke]="strokeColor()"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            }
+            @case ('flower') {
+              <circle cx="0" cy="-8" r="5" [attr.fill]="colorEmblem()" [attr.stroke]="strokeColor()" stroke-width="1.8" />
+              <circle cx="8" cy="-2" r="5" [attr.fill]="colorEmblem()" [attr.stroke]="strokeColor()" stroke-width="1.8" />
+              <circle cx="5" cy="7" r="5" [attr.fill]="colorEmblem()" [attr.stroke]="strokeColor()" stroke-width="1.8" />
+              <circle cx="-5" cy="7" r="5" [attr.fill]="colorEmblem()" [attr.stroke]="strokeColor()" stroke-width="1.8" />
+              <circle cx="-8" cy="-2" r="5" [attr.fill]="colorEmblem()" [attr.stroke]="strokeColor()" stroke-width="1.8" />
+              <circle cx="0" cy="0" r="4.2" fill="#facc15" [attr.stroke]="strokeColor()" stroke-width="1.8" />
+            }
+            @case ('bolt') {
+              <polygon
+                points="2,-14 -8,2 -1,2 -4,14 9,-3 1,-3"
+                [attr.fill]="colorEmblem()"
+                [attr.stroke]="strokeColor()"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            }
+          }
+        </g>
+      </g>
+
+      <!-- HEAD -->
+      <g id="head-group">
+        <ellipse cx="200" cy="144" rx="76" ry="70" [attr.fill]="colorBase()" />
+        <path
+          d="M 196 75 C 150 76 124 108 124 144 C 124 182 152 212 196 214 C 166 206 144 178 144 144 C 144 108 164 82 196 75 Z"
+          [attr.fill]="colorShade()"
+          opacity="0.62"
+        />
+        <path
+          d="M 182 76 C 232 69 276 100 276 144 C 276 188 238 214 198 214 C 154 214 124 184 124 144 C 124 112 142 84 176 77"
+          fill="none"
+          [attr.stroke]="strokeColor()"
+          [attr.stroke-width]="sw(3.8)"
+          stroke-linecap="round"
+        />
+
+        <!-- Blush Cheeks -->
+        <g transform="translate(157, 160) rotate(-6)">
+          <ellipse cx="0" cy="0" rx="11" ry="6" [attr.fill]="colorBlush()" opacity="0.85" />
+          <line x1="-3.5" y1="-2" x2="-5" y2="2" [attr.stroke]="strokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
+          <line x1="2" y1="-2" x2="0.5" y2="2" [attr.stroke]="strokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
+        </g>
+        <g transform="translate(242, 146) rotate(-6)">
+          <ellipse cx="0" cy="0" rx="11" ry="6" [attr.fill]="colorBlush()" opacity="0.85" />
+          <line x1="-3.5" y1="-2" x2="-5" y2="2" [attr.stroke]="strokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
+          <line x1="2" y1="-2" x2="0.5" y2="2" [attr.stroke]="strokeColor()" [attr.stroke-width]="sw(1.4)" stroke-linecap="round" opacity="0.7" />
+        </g>
+
+        <!-- Dynamic Face Expression -->
+        <g id="face-expression">
+          @switch (expression()) {
+            @case ('happy') {
+              <ellipse cx="169" cy="142" rx="4.2" ry="6.2" [attr.fill]="strokeColor()" />
+              <ellipse cx="229" cy="133" rx="4.2" ry="6.2" [attr.fill]="strokeColor()" />
+              <path
+                d="M 189 152 Q 203 163 215 147"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+                stroke-linecap="round"
+              />
+            }
+            @case ('winking') {
+              <ellipse cx="169" cy="142" rx="4.2" ry="6.2" [attr.fill]="strokeColor()" />
+              <path
+                d="M 222 136 Q 229 127 236 135"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 189 152 Q 204 164 216 146"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+                stroke-linecap="round"
+              />
+            }
+            @case ('surprised') {
+              <ellipse cx="169" cy="140" rx="5" ry="7.2" [attr.fill]="strokeColor()" />
+              <ellipse cx="229" cy="131" rx="5" ry="7.2" [attr.fill]="strokeColor()" />
+              <ellipse
+                cx="202"
+                cy="154"
+                rx="6.5"
+                ry="7.5"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+              />
+            }
+            @case ('sleepy') {
+              <path
+                d="M 161 142 Q 169 149 177 141"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 221 134 Q 229 141 237 132"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 193 153 Q 202 156 211 151"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+                stroke-linecap="round"
+              />
+            }
+            @case ('excited') {
+              <path
+                d="M 162 145 Q 169 131 176 144"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 222 137 Q 229 123 236 136"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(3.2)"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 188 150 Q 203 168 216 146 Z"
+                fill="#e06558"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(2.6)"
+                stroke-linejoin="round"
+              />
+            }
+            @case ('shy') {
+              <ellipse cx="171" cy="144" rx="3.8" ry="5.5" [attr.fill]="strokeColor()" />
+              <ellipse cx="227" cy="135" rx="3.8" ry="5.5" [attr.fill]="strokeColor()" />
+              <path
+                d="M 196 154 Q 201 159 206 153"
+                fill="none"
+                [attr.stroke]="strokeColor()"
+                [attr.stroke-width]="sw(2.9)"
+                stroke-linecap="round"
+              />
+            }
+          }
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>

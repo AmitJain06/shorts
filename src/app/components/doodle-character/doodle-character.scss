@@ -1,0 +1,167 @@
+:host {
+  display: inline-block;
+  width: 100%;
+  height: auto;
+}
+
+.doodle-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease;
+}
+
+.doodle-wrapper.is-flipped {
+  transform: scaleX(-1);
+}
+
+.doodle-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.06));
+}
+
+@keyframes idleBounce {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(0.6deg);
+  }
+}
+
+@keyframes waveArm {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes jumpBody {
+  0%,
+  100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  15% {
+    transform: translateY(8px) scaleY(0.95);
+  }
+  45% {
+    transform: translateY(-38px) scaleY(1.04);
+  }
+  75% {
+    transform: translateY(0px) scaleY(0.96);
+  }
+}
+
+@keyframes walkBob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  25% {
+    transform: translateY(-6px);
+  }
+  50% {
+    transform: translateY(0px);
+  }
+  75% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes walkLegL {
+  0%,
+  100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+
+@keyframes walkLegR {
+  0%,
+  100% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes walkArmL {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes walkArmR {
+  0%,
+  100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+.anim-idle #character-root {
+  transform-origin: 200px 360px;
+  animation: idleBounce calc(2.6s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
+.anim-idle #arm-right-anim {
+  transform-origin: 240px 218px;
+  animation: waveArm calc(1.4s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
+.anim-jump #character-root {
+  transform-origin: 200px 360px;
+  animation: jumpBody calc(1.05s / var(--anim-speed, 1))
+    cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+}
+
+.anim-walk #character-root {
+  transform-origin: 200px 360px;
+  animation: walkBob calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
+.anim-walk #leg-left-anim {
+  transform-origin: 174px 312px;
+  animation: walkLegL calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
+.anim-walk #leg-right-anim {
+  transform-origin: 224px 312px;
+  animation: walkLegR calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
+.anim-walk #arm-left-anim {
+  transform-origin: 158px 218px;
+  animation: walkArmL calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
+.anim-walk #arm-right-anim {
+  transform-origin: 240px 218px;
+  animation: walkArmR calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
+.is-paused #character-root,
+.is-paused #arm-right-anim,
+.is-paused #arm-left-anim,
+.is-paused #leg-left-anim,
+.is-paused #leg-right-anim {
+  animation-play-state: paused !important;
+}

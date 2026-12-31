@@ -1,0 +1,527 @@
+<div class="scene-shell">
+  <!-- Header -->
+  <header class="scene-header">
+    <div class="brand">
+      <div class="brand-badge">:)</div>
+      <div>
+        <h1>Doodle Scene Studio</h1>
+        <p>Place, pose, and animate your character on stage</p>
+      </div>
+    </div>
+
+    <nav class="header-actions">
+      <a routerLink="/yt-short" class="nav-pill">YT Short</a>
+      <button type="button" class="btn-primary" (click)="exportSvg()">
+        Export SVG
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="scene-workspace">
+    <!-- Left: Stage + Timeline -->
+    <section class="stage-column">
+      <div #stageEl class="stage-canvas" [class]="'stage-canvas bg-' + stageBg()">
+        <!-- Status Pill -->
+        <div class="status-pill">
+          <span class="dot" [class.playing]="isPlaying()"></span>
+          <span>
+            {{ evaluated().expression }} &bull;
+            {{ currentTimeSec().toFixed(1) }}s / {{ durationSec() }}s
+          </span>
+        </div>
+
+        <!-- Drag Hint -->
+        <div class="stage-hint">Drag character to position</div>
+
+        <!-- Stage Floor Line for 'stage' bg -->
+        @if (stageBg() === 'stage') {
+          <div class="stage-horizon"></div>
+        }
+
+        <!-- Character Layer -->
+        <div
+          class="character-actor"
+          [style.left.%]="evaluated().x"
+          [style.top.%]="evaluated().y"
+          [style.--actor-scale]="evaluated().scale"
+          (pointerdown)="onCharacterPointerDown($event)"
+          (pointermove)="onCharacterPointerMove($event)"
+          (pointerup)="onCharacterPointerUp()"
+          (pointercancel)="onCharacterPointerUp()"
+        >
+          @if (speechText().trim()) {
+            <div class="speech-bubble">{{ speechText() }}</div>
+          }
+
+          <div class="ground-shadow"></div>
+
+          <app-doodle-character
+            #characterHost
+            [expression]="evaluated().expression"
+            [animation]="evaluated().animation"
+            [armL]="evaluated().armL"
+            [armR]="evaluated().armR"
+            [legL]="evaluated().legL"
+            [legR]="evaluated().legR"
+            [flipX]="evaluated().flipX"
+            [emblem]="style().emblem"
+            [strokeScale]="style().strokeScale"
+            [colorBase]="style().colorBase"
+            [colorShade]="style().colorShade"
+            [colorBlush]="style().colorBlush"
+            [colorEmblem]="style().colorEmblem"
+            [animationSpeed]="playbackSpeed()"
+            [paused]="!isPlaying() && evaluated().animation === 'none'"
+          />
+        </div>
+      </div>
+
+      <!-- Timeline Transport & Scrubber -->
+      <div class="timeline-card">
+        <div class="transport-row">
+          <div class="transport-buttons">
+            <button type="button" class="btn-dark" (click)="togglePlay()">
+              {{ isPlaying() ? 'Pause' : 'Play' }}
+            </button>
+            <button type="button" class="btn-soft" (click)="stopPlayback()">
+              Stop
+            </button>
+            <button
+              type="button"
+              class="btn-soft"
+              [class.active]="loop()"
+              (click)="loop.set(!loop())"
+            >
+              Loop: {{ loop() ? 'On' : 'Off' }}
+            </button>
+          </div>
+
+          <div class="duration-group">
+            <span class="mini-label">Duration</span>
+            @for (d of durationOptions; track d) {
+              <button
+                type="button"
+                class="chip-btn"
+                [class.active]="durationSec() === d"
+                (click)="setDuration(d)"
+              >
+                {{ d }}s
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Scrubber + Keyframe Markers -->
+        <div class="scrubber-wrap">
+          <input
+            type="range"
+            min="0"
+            [max]="durationSec()"
+            step="0.05"
+            [value]="currentTimeSec()"
+            (input)="scrubTo($any($event.target).value)"
+            class="scrubber-input"
+          />
+          <div class="keyframe-track">
+            @for (kf of keyframes(); track kf.id) {
+              <button
+                type="button"
+                class="kf-marker"
+                [class.active]="nearestKeyframeId() === kf.id"
+                [style.left.%]="(kf.time / durationSec()) * 100"
+                [title]="'Keyframe at ' + kf.time + 's'"
+                (click)="jumpToKeyframe(kf)"
+              ></button>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Control Panel -->
+    <aside class="controls-panel">
+      <!-- Tabs -->
+      <div class="tabs-bar">
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'timeline'"
+          (click)="activeTab.set('timeline')"
+        >
+          Timeline
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'character'"
+          (click)="activeTab.set('character')"
+        >
+          Character
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'style'"
+          (click)="activeTab.set('style')"
+        >
+          Style &amp; Stage
+        </button>
+      </div>
+
+      <!-- TAB 1: TIMELINE & MOTION -->
+      @if (activeTab() === 'timeline') {
+        <div class="panel-section">
+          <h3>Scene Presets</h3>
+          <div class="grid-2">
+            <button
+              type="button"
+              class="btn-soft"
+              (click)="loadPreset('walk-wave')"
+            >
+              Walk &amp; Wave
+            </button>
+            <button
+              type="button"
+              class="btn-soft"
+              (click)="loadPreset('bounce-cheer')"
+            >
+              Bounce &amp; Cheer
+            </button>
+            <button
+              type="button"
+              class="btn-soft"
+              (click)="loadPreset('peek-greet')"
+            >
+              Peek &amp; Greet
+            </button>
+            <button type="button" class="btn-soft" (click)="loadPreset('still')">
+              Still Center
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <h3>Transform at {{ currentTimeSec().toFixed(2) }}s</h3>
+            <button
+              type="button"
+              class="btn-dark btn-sm"
+              (click)="addOrUpdateKeyframe()"
+            >
+              {{ nearestKeyframeId() ? 'Update Keyframe' : '+ Add Keyframe' }}
+            </button>
+          </div>
+
+          <div class="sliders-box">
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Position X</span>
+                <span>{{ evaluated().x.toFixed(0) }}%</span>
+              </div>
+              <input
+                type="range"
+                min="8"
+                max="92"
+                [value]="evaluated().x"
+                (input)="setX(+$any($event.target).value)"
+              />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Position Y</span>
+                <span>{{ evaluated().y.toFixed(0) }}%</span>
+              </div>
+              <input
+                type="range"
+                min="15"
+                max="85"
+                [value]="evaluated().y"
+                (input)="setY(+$any($event.target).value)"
+              />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Scale</span>
+                <span>{{ evaluated().scale.toFixed(2) }}x</span>
+              </div>
+              <input
+                type="range"
+                min="0.4"
+                max="1.6"
+                step="0.05"
+                [value]="evaluated().scale"
+                (input)="setScale(+$any($event.target).value)"
+              />
+            </div>
+
+            <div class="inline-actions">
+              <button
+                type="button"
+                class="chip-btn"
+                [class.active]="evaluated().flipX"
+                (click)="toggleFlipX()"
+              >
+                Flip Horizontal
+              </button>
+              <button
+                type="button"
+                class="chip-btn"
+                [class.active]="evaluated().easing === 'easeInOut'"
+                (click)="
+                  setEasing(
+                    evaluated().easing === 'easeInOut' ? 'linear' : 'easeInOut'
+                  )
+                "
+              >
+                Easing: {{ evaluated().easing }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Keyframes ({{ keyframes().length }})</h3>
+          <div class="kf-list">
+            @for (kf of keyframes(); track kf.id) {
+              <div
+                class="kf-item"
+                [class.active]="nearestKeyframeId() === kf.id"
+                (click)="jumpToKeyframe(kf)"
+              >
+                <div class="kf-info">
+                  <strong>{{ kf.time.toFixed(1) }}s</strong>
+                  <span>
+                    {{ kf.expression }} &bull; {{ kf.animation }} &bull; ({{
+                      kf.x.toFixed(0)
+                    }}%, {{ kf.y.toFixed(0) }}%)
+                  </span>
+                </div>
+                @if (keyframes().length > 1) {
+                  <button
+                    type="button"
+                    class="kf-del"
+                    (click)="deleteKeyframe(kf.id); $event.stopPropagation()"
+                  >
+                    &times;
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- TAB 2: CHARACTER POSE & EXPRESSION -->
+      @if (activeTab() === 'character') {
+        <div class="panel-section">
+          <h3>Body Animation</h3>
+          <div class="grid-2">
+            @for (anim of animations; track anim.id) {
+              <button
+                type="button"
+                class="chip-btn"
+                [class.active]="evaluated().animation === anim.id"
+                (click)="setAnimation(anim.id)"
+              >
+                {{ anim.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Facial Expression</h3>
+          <div class="grid-3">
+            @for (exp of expressions; track exp.id) {
+              <button
+                type="button"
+                class="chip-btn"
+                [class.active]="evaluated().expression === exp.id"
+                (click)="setExpression(exp.id)"
+              >
+                {{ exp.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Pose Presets &amp; Limbs</h3>
+          <div class="wrap-chips">
+            @for (p of posePresets; track p.id) {
+              <button
+                type="button"
+                class="chip-btn"
+                (click)="applyPosePreset(p.id)"
+              >
+                {{ p.label }}
+              </button>
+            }
+          </div>
+
+          <div class="sliders-box">
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Left Arm</span>
+                <span>{{ evaluated().armL }}&deg;</span>
+              </div>
+              <input
+                type="range"
+                min="-60"
+                max="60"
+                [value]="evaluated().armL"
+                (input)="setLimb('armL', +$any($event.target).value)"
+              />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Right Arm</span>
+                <span>{{ evaluated().armR }}&deg;</span>
+              </div>
+              <input
+                type="range"
+                min="-60"
+                max="80"
+                [value]="evaluated().armR"
+                (input)="setLimb('armR', +$any($event.target).value)"
+              />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Left Leg</span>
+                <span>{{ evaluated().legL }}&deg;</span>
+              </div>
+              <input
+                type="range"
+                min="-45"
+                max="45"
+                [value]="evaluated().legL"
+                (input)="setLimb('legL', +$any($event.target).value)"
+              />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Right Leg</span>
+                <span>{{ evaluated().legR }}&deg;</span>
+              </div>
+              <input
+                type="range"
+                min="-45"
+                max="45"
+                [value]="evaluated().legR"
+                (input)="setLimb('legR', +$any($event.target).value)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Speech Bubble</h3>
+          <input
+            type="text"
+            class="text-input"
+            placeholder="Type a caption for the character..."
+            [value]="speechText()"
+            (input)="speechText.set($any($event.target).value)"
+          />
+        </div>
+      }
+
+      <!-- TAB 3: STYLE & STAGE -->
+      @if (activeTab() === 'style') {
+        <div class="panel-section">
+          <h3>Chest Emblem</h3>
+          <div class="grid-3">
+            @for (emb of emblems; track emb.id) {
+              <button
+                type="button"
+                class="chip-btn"
+                [class.active]="style().emblem === emb.id"
+                (click)="setEmblem(emb.id)"
+              >
+                {{ emb.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Colors &amp; Line</h3>
+          <div class="grid-2">
+            <label class="color-card">
+              <span>Base Fill</span>
+              <input
+                type="color"
+                [value]="style().colorBase"
+                (input)="setStyleColor('colorBase', $any($event.target).value)"
+              />
+            </label>
+            <label class="color-card">
+              <span>Shading</span>
+              <input
+                type="color"
+                [value]="style().colorShade"
+                (input)="setStyleColor('colorShade', $any($event.target).value)"
+              />
+            </label>
+            <label class="color-card">
+              <span>Blush</span>
+              <input
+                type="color"
+                [value]="style().colorBlush"
+                (input)="setStyleColor('colorBlush', $any($event.target).value)"
+              />
+            </label>
+            <label class="color-card">
+              <span>Emblem</span>
+              <input
+                type="color"
+                [value]="style().colorEmblem"
+                (input)="
+                  setStyleColor('colorEmblem', $any($event.target).value)
+                "
+              />
+            </label>
+          </div>
+
+          <div class="slider-row" style="margin-top: 12px">
+            <div class="slider-label">
+              <span>Line Thickness</span>
+              <span>{{ style().strokeScale.toFixed(1) }}x</span>
+            </div>
+            <input
+              type="range"
+              min="0.6"
+              max="1.8"
+              step="0.1"
+              [value]="style().strokeScale"
+              (input)="setStrokeScale(+$any($event.target).value)"
+            />
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Stage Background</h3>
+          <div class="grid-3">
+            @for (bg of backgrounds; track bg.id) {
+              <button
+                type="button"
+                class="chip-btn"
+                [class.active]="stageBg() === bg.id"
+                (click)="stageBg.set(bg.id)"
+              >
+                {{ bg.label }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </aside>
+  </main>
+</div>
