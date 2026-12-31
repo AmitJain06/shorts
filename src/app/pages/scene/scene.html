@@ -45,68 +45,97 @@
           <!-- Status Pill -->
           <div class="status-pill">
             <span class="dot" [class.playing]="isPlaying()"></span>
-            <span>
-              {{ aspectRatio() }} &bull;
-              {{ evaluated().expression }} &bull;
-              {{ currentTimeSec().toFixed(1) }}s / {{ durationSec() }}s
-            </span>
+            @if (activeScript() && liveScriptFrame(); as sf) {
+              <span>
+                JSON &bull;
+                {{ sf.sceneId }} &bull;
+                F{{ sf.globalFrame + 1 }}/{{ sf.totalFrames }} &bull;
+                {{ sf.timeSec.toFixed(2) }}s/{{ sf.totalDurationSec.toFixed(1) }}s &bull;
+                {{ (sf.state.scale * 100).toFixed(0) }}% &bull;
+                {{ sf.state.expression }}
+              </span>
+            } @else {
+              <span>
+                {{ aspectRatio() }} &bull;
+                {{ evaluated().expression }} &bull;
+                {{ currentTimeSec().toFixed(1) }}s / {{ durationSec() }}s
+              </span>
+            }
           </div>
 
         <!-- Drag & Double-Click Hint -->
-        <div class="stage-hint">Drag to move &bull; Double-click character for toolbar</div>
+        @if (!activeScript()) {
+          <div class="stage-hint">Drag to move &bull; Double-click character for toolbar</div>
+        }
 
         <!-- Stage Floor Line for 'stage' bg -->
-        @if (stageBg() === 'stage') {
+        @if (stageBg() === 'stage' && !activeScript()) {
           <div class="stage-horizon"></div>
         }
 
         <!-- Character Layer -->
-        <div
-          class="character-actor"
-          [class.toolbar-active]="characterToolbarOpen()"
-          [style.left.%]="evaluated().x"
-          [style.top.%]="evaluated().y"
-          [style.--actor-scale]="evaluated().scale"
-          (pointerdown)="onCharacterPointerDown($event)"
-          (pointermove)="onCharacterPointerMove($event)"
-          (pointerup)="onCharacterPointerUp()"
-          (pointercancel)="onCharacterPointerUp()"
-          (dblclick)="onCharacterDoubleClick($event)"
-        >
-          @if (speechText().trim()) {
-            <div class="speech-bubble">{{ speechText() }}</div>
-          }
+        @if (activeScript(); as script) {
+          <div class="script-player-layer">
+            <app-doodle-character
+              #characterHost
+              [script]="script"
+              [scriptFrame]="manualScriptFrame()"
+              [scriptLoop]="loop()"
+              [paused]="!isPlaying()"
+              [animationSpeed]="playbackSpeed()"
+              (frameChange)="liveScriptFrame.set($event)"
+            />
+          </div>
+        } @else {
+          <div
+            class="character-actor"
+            [class.toolbar-active]="characterToolbarOpen()"
+            [style.left.%]="evaluated().x"
+            [style.top.%]="evaluated().y"
+            [style.--actor-scale]="evaluated().scale"
+            (pointerdown)="onCharacterPointerDown($event)"
+            (pointermove)="onCharacterPointerMove($event)"
+            (pointerup)="onCharacterPointerUp()"
+            (pointercancel)="onCharacterPointerUp()"
+            (dblclick)="onCharacterDoubleClick($event)"
+          >
+            @if (speechText().trim()) {
+              <div class="speech-bubble">{{ speechText() }}</div>
+            }
 
-          <div class="ground-shadow"></div>
+            <div class="ground-shadow"></div>
 
-          <app-doodle-character
-            #characterHost
-            [expression]="evaluated().expression"
-            [animation]="evaluated().animation"
-            [armL]="evaluated().armL"
-            [elbowL]="evaluated().elbowL"
-            [wristL]="evaluated().wristL"
-            [armR]="evaluated().armR"
-            [elbowR]="evaluated().elbowR"
-            [wristR]="evaluated().wristR"
-            [legL]="evaluated().legL"
-            [kneeL]="evaluated().kneeL"
-            [ankleL]="evaluated().ankleL"
-            [legR]="evaluated().legR"
-            [kneeR]="evaluated().kneeR"
-            [ankleR]="evaluated().ankleR"
-            [flipX]="evaluated().flipX"
-            [emblem]="style().emblem"
-            [strokeScale]="style().strokeScale"
-            [colorBase]="style().colorBase"
-            [colorShade]="style().colorShade"
-            [colorBlush]="style().colorBlush"
-            [colorEmblem]="style().colorEmblem"
-            [strokeColor]="style().strokeColor"
-            [animationSpeed]="playbackSpeed()"
-            [paused]="!isPlaying() && evaluated().animation === 'none'"
-          />
-        </div>
+            <app-doodle-character
+              #characterHost
+              [expression]="evaluated().expression"
+              [animation]="evaluated().animation"
+              [handL]="handPose()"
+              [handR]="handPose()"
+              [armL]="evaluated().armL"
+              [elbowL]="evaluated().elbowL"
+              [wristL]="evaluated().wristL"
+              [armR]="evaluated().armR"
+              [elbowR]="evaluated().elbowR"
+              [wristR]="evaluated().wristR"
+              [legL]="evaluated().legL"
+              [kneeL]="evaluated().kneeL"
+              [ankleL]="evaluated().ankleL"
+              [legR]="evaluated().legR"
+              [kneeR]="evaluated().kneeR"
+              [ankleR]="evaluated().ankleR"
+              [flipX]="evaluated().flipX"
+              [emblem]="style().emblem"
+              [strokeScale]="style().strokeScale"
+              [colorBase]="style().colorBase"
+              [colorShade]="style().colorShade"
+              [colorBlush]="style().colorBlush"
+              [colorEmblem]="style().colorEmblem"
+              [strokeColor]="style().strokeColor"
+              [animationSpeed]="playbackSpeed()"
+              [paused]="!isPlaying() && evaluated().animation === 'none'"
+            />
+          </div>
+        }
         </div>
       </div>
 
@@ -173,29 +202,43 @@
         </div>
 
         <!-- Scrubber + Keyframe Markers -->
-        <div class="scrubber-wrap">
-          <input
-            type="range"
-            min="0"
-            [max]="durationSec()"
-            step="0.05"
-            [value]="currentTimeSec()"
-            (input)="scrubTo($any($event.target).value)"
-            class="scrubber-input"
-          />
-          <div class="keyframe-track">
-            @for (kf of keyframes(); track kf.id) {
-              <button
-                type="button"
-                class="kf-marker"
-                [class.active]="nearestKeyframeId() === kf.id"
-                [style.left.%]="(kf.time / durationSec()) * 100"
-                [title]="'Keyframe at ' + kf.time + 's'"
-                (click)="jumpToKeyframe(kf)"
-              ></button>
-            }
+        @if (activeScript() && liveScriptFrame(); as sf) {
+          <div class="scrubber-wrap">
+            <input
+              type="range"
+              min="0"
+              [max]="sf.totalFrames - 1"
+              step="1"
+              [value]="sf.globalFrame"
+              (input)="scrubScriptFrame($any($event.target).value)"
+              class="scrubber-input"
+            />
           </div>
-        </div>
+        } @else {
+          <div class="scrubber-wrap">
+            <input
+              type="range"
+              min="0"
+              [max]="durationSec()"
+              step="0.05"
+              [value]="currentTimeSec()"
+              (input)="scrubTo($any($event.target).value)"
+              class="scrubber-input"
+            />
+            <div class="keyframe-track">
+              @for (kf of keyframes(); track kf.id) {
+                <button
+                  type="button"
+                  class="kf-marker"
+                  [class.active]="nearestKeyframeId() === kf.id"
+                  [style.left.%]="(kf.time / durationSec()) * 100"
+                  [title]="'Keyframe at ' + kf.time + 's'"
+                  (click)="jumpToKeyframe(kf)"
+                ></button>
+              }
+            </div>
+          </div>
+        }
       </div>
     </section>
 
@@ -226,6 +269,14 @@
           (click)="activeTab.set('style')"
         >
           Style &amp; Stage
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'json'"
+          (click)="activeTab.set('json')"
+        >
+          JSON
         </button>
       </div>
 
@@ -409,6 +460,22 @@
         </div>
 
         <div class="panel-section">
+          <h3>Hand Shape</h3>
+          <div class="wrap-chips">
+            @for (hp of handPoses; track hp.id) {
+              <button
+                type="button"
+                class="chip-btn"
+                [class.active]="handPose() === hp.id"
+                (click)="handPose.set(hp.id)"
+              >
+                {{ hp.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="panel-section">
           <h3>Pose Presets &amp; Limbs</h3>
           <div class="wrap-chips">
             @for (p of posePresets; track p.id) {
@@ -540,6 +607,71 @@
               </button>
             }
           </div>
+        </div>
+      }
+
+      <!-- TAB 4: JSON SCRIPT -->
+      @if (activeTab() === 'json') {
+        <div class="panel-section">
+          <h3>JSON Scene Script (v2)</h3>
+          <p class="json-hint">
+            Ground-anchored scenes with biomechanical actions (<code>walk</code>, <code>sob</code>, <code>wave</code>, <code>idle</code>, <code>jump</code>, <code>cheer</code>) and smooth eased keyframes.
+          </p>
+
+          <div class="grid-2" style="margin-bottom: 8px">
+            <button
+              type="button"
+              class="btn-soft"
+              (click)="loadJsonPreset('walk-cry-grow')"
+            >
+              Walk &rarr; Cry +30% (4s)
+            </button>
+            <button
+              type="button"
+              class="btn-soft"
+              (click)="loadJsonPreset('walk-wave-cheer')"
+            >
+              Walk &rarr; Wave &rarr; Cheer
+            </button>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 10px">
+            <button
+              type="button"
+              class="btn-primary"
+              (click)="runJsonScript()"
+            >
+              Run on Character
+            </button>
+            @if (activeScript()) {
+              <button
+                type="button"
+                class="btn-soft"
+                (click)="stopJsonScript()"
+              >
+                Exit JSON Mode
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn-soft"
+                (click)="generateScriptFromTimeline()"
+              >
+                From Timeline
+              </button>
+            }
+          </div>
+
+          @if (scriptError()) {
+            <div class="json-error">{{ scriptError() }}</div>
+          }
+
+          <textarea
+            class="json-script-textarea"
+            spellcheck="false"
+            [value]="scriptJsonText()"
+            (input)="scriptJsonText.set($any($event.target).value)"
+          ></textarea>
         </div>
       }
     </aside>

@@ -15,6 +15,7 @@ import {
   DoodleCharacterComponent,
   DoodleEmblem,
   DoodleExpression,
+  DoodleHandPose,
   DoodleLimbKey,
   DoodlePoseName,
 } from '../../components/doodle-character/doodle-character';
@@ -22,10 +23,15 @@ import {
   CharacterToolbarState,
   DoodleCharacterToolbarComponent,
 } from '../../components/doodle-character-toolbar/doodle-character-toolbar';
+import {
+  DoodleVideoScript,
+  EvaluatedVideoFrame,
+  validateDoodleVideoScript,
+} from '../../models/doodle-script';
 
 export type StageBackground = 'warm' | 'white' | 'grid' | 'dark' | 'stage';
 export type StageAspectRatio = '9:16' | '16:9' | '1:1' | '4:3';
-export type ControlTab = 'timeline' | 'character' | 'style';
+export type ControlTab = 'timeline' | 'character' | 'style' | 'json';
 
 export interface SceneKeyframe {
   id: string;
@@ -97,9 +103,19 @@ export class ScenePageComponent implements OnDestroy {
 
   protected readonly animations: { id: DoodleAnimation; label: string }[] = [
     { id: 'none', label: 'Still' },
-    { id: 'idle', label: 'Wave & Bounce' },
+    { id: 'idle', label: 'Breathe' },
     { id: 'walk', label: 'Walk' },
     { id: 'jump', label: 'Jump' },
+  ];
+
+  protected readonly handPoses: { id: DoodleHandPose; label: string }[] = [
+    { id: 'auto', label: 'Auto' },
+    { id: 'relaxed', label: 'Relaxed' },
+    { id: 'open', label: 'Open Palm' },
+    { id: 'cup', label: 'Cupped' },
+    { id: 'fist', label: 'Fist' },
+    { id: 'point', label: 'Point' },
+    { id: 'thumbsUp', label: 'Thumbs Up' },
   ];
 
   protected readonly emblems: { id: DoodleEmblem; label: string }[] = [
@@ -135,7 +151,17 @@ export class ScenePageComponent implements OnDestroy {
   protected readonly stageBg = signal<StageBackground>('stage');
   protected readonly aspectRatio = signal<StageAspectRatio>('16:9');
   protected readonly speechText = signal<string>('');
+  protected readonly handPose = signal<DoodleHandPose>('auto');
   protected readonly characterToolbarOpen = signal<boolean>(false);
+
+  // JSON Script mode state (sent directly to <app-doodle-character [script]="...">)
+  protected readonly activeScript = signal<DoodleVideoScript | null>(null);
+  protected readonly liveScriptFrame = signal<EvaluatedVideoFrame | null>(null);
+  protected readonly manualScriptFrame = signal<number | null>(null);
+  protected readonly scriptError = signal<string | null>(null);
+  protected readonly scriptJsonText = signal<string>(
+    JSON.stringify(ScenePageComponent.buildWalkCryGrowScript(), null, 2),
+  );
 
   // Playback state
   protected readonly durationSec = signal<number>(6);
@@ -317,6 +343,7 @@ export class ScenePageComponent implements OnDestroy {
     const next = !this.isPlaying();
     if (next) {
       this.draftPose.set(null);
+      this.manualScriptFrame.set(null);
       if (this.currentTimeSec() >= this.durationSec()) {
         this.currentTimeSec.set(0);
       }
@@ -329,6 +356,15 @@ export class ScenePageComponent implements OnDestroy {
     this.isPlaying.set(false);
     this.draftPose.set(null);
     this.currentTimeSec.set(0);
+    if (this.activeScript()) {
+      this.manualScriptFrame.set(0);
+    }
+  }
+
+  protected scrubScriptFrame(value: string | number): void {
+    const frame = Math.max(0, Math.round(Number(value) || 0));
+    this.isPlaying.set(false);
+    this.manualScriptFrame.set(frame);
   }
 
   protected scrubTo(value: string | number): void {
@@ -445,17 +481,17 @@ export class ScenePageComponent implements OnDestroy {
     const updated: Omit<SceneKeyframe, 'id' | 'time'> = {
       ...base,
       armL: p.armL,
-      elbowL: 0,
-      wristL: 0,
+      elbowL: p.elbowL ?? 0,
+      wristL: p.wristL ?? 0,
       armR: p.armR,
-      elbowR: 0,
-      wristR: 0,
+      elbowR: p.elbowR ?? 0,
+      wristR: p.wristR ?? 0,
       legL: p.legL,
-      kneeL: 0,
-      ankleL: 0,
+      kneeL: p.kneeL ?? 0,
+      ankleL: p.ankleL ?? 0,
       legR: p.legR,
-      kneeR: 0,
-      ankleR: 0,
+      kneeR: p.kneeR ?? 0,
+      ankleR: p.ankleR ?? 0,
     };
     const t = this.currentTimeSec();
     const match = this.keyframes().find((k) => Math.abs(k.time - t) < 0.08);
@@ -750,11 +786,269 @@ export class ScenePageComponent implements OnDestroy {
       legL: 0,
       kneeL: 0,
       ankleL: 0,
-      legR: -18,
+      legR: 0,
       kneeR: 0,
       ankleR: 0,
       easing: 'easeInOut',
     };
+  }
+
+  // --- JSON Script Mode ---
+
+  private static buildWalkCryGrowScript(): DoodleVideoScript {
+    return {
+      version: 2,
+      fps: 60,
+      stage: {
+        aspectRatio: '16:9',
+        background: 'stage',
+      },
+      character: {
+        emblem: 'heart',
+        strokeScale: 1,
+      },
+      scenes: [
+        {
+          id: 'walk-smiling',
+          name: 'Walk & Warm Smile',
+          duration: 2.0,
+          start: {
+            x: 20,
+            y: 78,
+            scale: 1.0,
+            facing: 'right',
+            pose: 'neutral',
+            action: { type: 'walk', cadence: 1.05, intensity: 1.0 },
+            expression: 'smiling',
+            look: { x: 0.45, y: 0 },
+          },
+          keyframes: [
+            {
+              at: 1.65,
+              x: 52,
+              easing: 'easeInOut',
+            },
+            {
+              at: 1.72,
+              action: 'idle',
+              pose: 'sad',
+              expression: 'teary',
+              look: { x: 0.1, y: 0.35 },
+              easing: 'easeInOut',
+            },
+            {
+              at: 2.0,
+              pose: 'grief',
+              easing: 'easeInOut',
+            },
+          ],
+        },
+        {
+          id: 'cry-and-grow',
+          name: 'Cry & Grow +30%',
+          duration: 2.0,
+          start: {
+            x: 52,
+            y: 78,
+            scale: 1.0,
+            facing: 'right',
+            pose: 'grief',
+            action: { type: 'sob', cadence: 1.15, intensity: 1.0 },
+            expression: 'crying',
+            look: { x: 0, y: 0.4 },
+          },
+          keyframes: [
+            {
+              at: 0.26,
+              scale: 0.96,
+              squash: -0.05,
+              pose: 'cryingHandsUp',
+              hands: 'cup',
+              easing: 'easeInOut',
+            },
+            {
+              at: 1.38,
+              scale: 1.3,
+              squash: 0.02,
+              easing: 'easeOutBack',
+            },
+            {
+              at: 2.0,
+              scale: 1.3,
+              squash: 0,
+              easing: 'easeOut',
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  private static buildWalkWaveCheerScript(): DoodleVideoScript {
+    return {
+      version: 2,
+      fps: 60,
+      stage: {
+        aspectRatio: '16:9',
+        background: 'stage',
+      },
+      scenes: [
+        {
+          id: 'stroll-in',
+          duration: 2.2,
+          start: {
+            x: 18,
+            y: 78,
+            scale: 1.0,
+            facing: 'right',
+            action: 'walk',
+            expression: 'smiling',
+            look: { x: 0.4, y: 0 },
+          },
+          keyframes: [
+            { at: 1.9, x: 50, easing: 'easeInOut' },
+            { at: 2.0, action: 'wave', expression: 'happy', speech: 'Hey there!' },
+          ],
+        },
+        {
+          id: 'greet-and-cheer',
+          duration: 2.3,
+          start: {
+            x: 50,
+            y: 78,
+            scale: 1.0,
+            facing: 'right',
+            action: 'wave',
+            expression: 'winking',
+            speech: 'Hey there!',
+          },
+          keyframes: [
+            { at: 1.0, action: 'cheer', expression: 'excited', speech: 'Let’s create!' },
+            { at: 2.3, scale: 1.08, easing: 'easeOut' },
+          ],
+        },
+      ],
+    };
+  }
+
+  protected loadJsonPreset(preset: 'walk-cry-grow' | 'walk-wave-cheer'): void {
+    const script =
+      preset === 'walk-cry-grow'
+        ? ScenePageComponent.buildWalkCryGrowScript()
+        : ScenePageComponent.buildWalkWaveCheerScript();
+    this.scriptJsonText.set(JSON.stringify(script, null, 2));
+    this.runJsonScript();
+  }
+
+  protected runJsonScript(): void {
+    this.scriptError.set(null);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(this.scriptJsonText());
+    } catch {
+      this.scriptError.set('Invalid JSON syntax.');
+      return;
+    }
+
+    const validation = validateDoodleVideoScript(parsed);
+    if (!validation.valid) {
+      this.scriptError.set(validation.errors.join(' '));
+      return;
+    }
+
+    this.characterToolbarOpen.set(false);
+    this.manualScriptFrame.set(null);
+    this.activeScript.set(parsed as DoodleVideoScript);
+    this.isPlaying.set(true);
+  }
+
+  protected stopJsonScript(): void {
+    this.activeScript.set(null);
+    this.liveScriptFrame.set(null);
+    this.manualScriptFrame.set(null);
+    this.scriptError.set(null);
+  }
+
+  protected generateScriptFromTimeline(): void {
+    const fps = 60;
+    const sorted = [...this.keyframes()].sort((a, b) => a.time - b.time);
+    const first = sorted[0] ?? this.defaultFrame();
+    const st = this.style();
+
+    const script: DoodleVideoScript = {
+      version: 2,
+      fps,
+      stage: {
+        aspectRatio: this.aspectRatio(),
+        background: this.stageBg(),
+      },
+      character: {
+        emblem: st.emblem,
+        strokeScale: st.strokeScale,
+        colors: {
+          colorBase: st.colorBase,
+          colorShade: st.colorShade,
+          colorBlush: st.colorBlush,
+          colorEmblem: st.colorEmblem,
+          strokeColor: st.strokeColor,
+        },
+      },
+      scenes: [
+        {
+          id: 'timeline-scene',
+          duration: this.durationSec(),
+          start: {
+            x: Math.round(first.x),
+            y: 78,
+            scale: +first.scale.toFixed(2),
+            facing: first.flipX ? 'left' : 'right',
+            expression: first.expression,
+            action: first.animation,
+            speech: this.speechText(),
+            joints: {
+              armL: first.armL,
+              elbowL: first.elbowL,
+              wristL: first.wristL,
+              armR: first.armR,
+              elbowR: first.elbowR,
+              wristR: first.wristR,
+              legL: first.legL,
+              kneeL: first.kneeL,
+              ankleL: first.ankleL,
+              legR: first.legR,
+              kneeR: first.kneeR,
+              ankleR: first.ankleR,
+            },
+          },
+          keyframes: sorted.slice(1).map((kf) => ({
+            at: +kf.time.toFixed(2),
+            x: Math.round(kf.x),
+            scale: +kf.scale.toFixed(2),
+            facing: kf.flipX ? 'left' : 'right',
+            expression: kf.expression,
+            action: kf.animation,
+            easing: kf.easing,
+            joints: {
+              armL: kf.armL,
+              elbowL: kf.elbowL,
+              wristL: kf.wristL,
+              armR: kf.armR,
+              elbowR: kf.elbowR,
+              wristR: kf.wristR,
+              legL: kf.legL,
+              kneeL: kf.kneeL,
+              ankleL: kf.ankleL,
+              legR: kf.legR,
+              kneeR: kf.kneeR,
+              ankleR: kf.ankleR,
+            },
+          })),
+        },
+      ],
+    };
+
+    this.scriptError.set(null);
+    this.scriptJsonText.set(JSON.stringify(script, null, 2));
   }
 
   // --- Export SVG ---

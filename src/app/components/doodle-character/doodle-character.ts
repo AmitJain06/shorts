@@ -1,23 +1,66 @@
-import { Component, computed, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  OnDestroy,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import {
+  DoodleVideoScript,
+  EvaluatedVideoFrame,
+  evaluateVideoAtFrame,
+  getTotalFrames,
+  validateDoodleVideoScript,
+} from '../../models/doodle-script';
 
 export type DoodleExpression =
   | 'happy'
+  | 'smiling'
   | 'winking'
   | 'surprised'
   | 'sleepy'
   | 'excited'
-  | 'shy';
+  | 'shy'
+  | 'sad'
+  | 'teary'
+  | 'crying';
 
 export type DoodleEmblem = 'heart' | 'star' | 'flower' | 'bolt' | 'none';
 
-export type DoodleAnimation = 'none' | 'idle' | 'walk' | 'jump';
+export type DoodleHandPose =
+  | 'auto'
+  | 'relaxed'
+  | 'open'
+  | 'cup'
+  | 'fist'
+  | 'point'
+  | 'thumbsUp';
+export type ResolvedDoodleHandPose = Exclude<DoodleHandPose, 'auto'>;
+
+export type DoodleAnimation =
+  | 'none'
+  | 'idle'
+  | 'walk'
+  | 'run'
+  | 'jump'
+  | 'wave'
+  | 'sob'
+  | 'cheer';
 
 export type DoodlePoseName =
+  | 'neutral'
   | 'waving'
   | 'hips'
   | 'cheering'
   | 'walking'
-  | 'jumping';
+  | 'jumping'
+  | 'sad'
+  | 'grief'
+  | 'cryingHandsUp'
+  | 'thinking';
 
 export type DoodleLimbKey =
   | 'armL'
@@ -33,6 +76,9 @@ export type DoodleLimbKey =
   | 'kneeR'
   | 'ankleR';
 
+export type DoodleJointKey = DoodleLimbKey | 'torsoLean' | 'headTilt';
+export type DoodleJointAngles = Record<DoodleJointKey, number>;
+
 export interface DoodleLimbControl {
   key: DoodleLimbKey;
   label: string;
@@ -41,55 +87,227 @@ export interface DoodleLimbControl {
 }
 
 export const DOODLE_LIMB_CONTROLS: readonly DoodleLimbControl[] = [
-  { key: 'armL', label: 'L Shoulder', min: -60, max: 60 },
-  { key: 'elbowL', label: 'L Elbow', min: -90, max: 90 },
-  { key: 'wristL', label: 'L Wrist', min: -60, max: 60 },
-  { key: 'armR', label: 'R Shoulder', min: -60, max: 80 },
-  { key: 'elbowR', label: 'R Elbow', min: -90, max: 90 },
-  { key: 'wristR', label: 'R Wrist', min: -60, max: 60 },
-  { key: 'legL', label: 'L Hip', min: -45, max: 45 },
-  { key: 'kneeL', label: 'L Knee', min: -75, max: 75 },
+  { key: 'armL', label: 'L Shoulder', min: -150, max: 150 },
+  { key: 'elbowL', label: 'L Elbow', min: -145, max: 145 },
+  { key: 'wristL', label: 'L Wrist', min: -75, max: 75 },
+  { key: 'armR', label: 'R Shoulder', min: -150, max: 150 },
+  { key: 'elbowR', label: 'R Elbow', min: -145, max: 145 },
+  { key: 'wristR', label: 'R Wrist', min: -75, max: 75 },
+  { key: 'legL', label: 'L Hip', min: -60, max: 60 },
+  { key: 'kneeL', label: 'L Knee', min: 0, max: 95 },
   { key: 'ankleL', label: 'L Ankle', min: -45, max: 45 },
-  { key: 'legR', label: 'R Hip', min: -45, max: 45 },
-  { key: 'kneeR', label: 'R Knee', min: -75, max: 75 },
+  { key: 'legR', label: 'R Hip', min: -60, max: 60 },
+  { key: 'kneeR', label: 'R Knee', min: 0, max: 95 },
   { key: 'ankleR', label: 'R Ankle', min: -45, max: 45 },
 ];
 
 export interface DoodlePosePreset {
+  torsoLean?: number;
+  headTilt?: number;
   armL: number;
+  elbowL?: number;
+  wristL?: number;
   armR: number;
+  elbowR?: number;
+  wristR?: number;
   legL: number;
+  kneeL?: number;
+  ankleL?: number;
   legR: number;
+  kneeR?: number;
+  ankleR?: number;
   label: string;
 }
 
 export const DOODLE_POSE_PRESETS: Record<DoodlePoseName, DoodlePosePreset> = {
-  waving: { armL: 0, armR: 0, legL: 0, legR: -18, label: 'Waving' },
-  hips: { armL: 0, armR: 72, legL: 8, legR: -8, label: 'Hands on Hips' },
-  cheering: { armL: -48, armR: -18, legL: 12, legR: -12, label: 'Cheering' },
-  walking: { armL: -20, armR: 28, legL: 24, legR: -24, label: 'Walking' },
-  jumping: { armL: -52, armR: -14, legL: 28, legR: -28, label: 'Jumping' },
+  neutral: {
+    torsoLean: 0,
+    headTilt: 0,
+    armL: 0,
+    elbowL: -4,
+    armR: 0,
+    elbowR: -4,
+    legL: 0,
+    kneeL: 0,
+    legR: 0,
+    kneeR: 0,
+    label: 'Neutral Stand',
+  },
+  waving: {
+    torsoLean: -2,
+    headTilt: -4,
+    armL: 4,
+    elbowL: -8,
+    armR: -120,
+    elbowR: -26,
+    wristR: -8,
+    legL: 2,
+    legR: -3,
+    label: 'Waving',
+  },
+  hips: {
+    torsoLean: -2,
+    headTilt: -3,
+    armL: 34,
+    elbowL: -82,
+    wristL: -14,
+    armR: -34,
+    elbowR: 82,
+    wristR: 14,
+    legL: 6,
+    legR: -6,
+    label: 'Hands on Hips',
+  },
+  cheering: {
+    torsoLean: -3,
+    headTilt: -6,
+    armL: 132,
+    elbowL: -16,
+    armR: -132,
+    elbowR: 16,
+    legL: 8,
+    legR: -8,
+    label: 'Cheering',
+  },
+  walking: {
+    torsoLean: 4,
+    headTilt: -2,
+    armL: 18,
+    elbowL: -12,
+    armR: -18,
+    elbowR: -22,
+    legL: -20,
+    kneeL: 6,
+    ankleL: -10,
+    legR: 20,
+    kneeR: 14,
+    ankleR: 12,
+    label: 'Walking',
+  },
+  jumping: {
+    torsoLean: -2,
+    headTilt: -5,
+    armL: 122,
+    elbowL: -14,
+    armR: -122,
+    elbowR: 14,
+    legL: -14,
+    kneeL: 22,
+    ankleL: 14,
+    legR: 10,
+    kneeR: 26,
+    ankleR: 14,
+    label: 'Jumping',
+  },
+  sad: {
+    torsoLean: 6,
+    headTilt: 10,
+    armL: -4,
+    elbowL: -10,
+    armR: -6,
+    elbowR: -12,
+    legL: 2,
+    kneeL: 4,
+    legR: 0,
+    kneeR: 4,
+    label: 'Sad Droop',
+  },
+  grief: {
+    torsoLean: 9,
+    headTilt: 13,
+    armL: 12,
+    elbowL: -36,
+    armR: -14,
+    elbowR: 38,
+    legL: 3,
+    kneeL: 6,
+    legR: -2,
+    kneeR: 6,
+    label: 'Grief Slump',
+  },
+  cryingHandsUp: {
+    torsoLean: 7,
+    headTilt: 9,
+    armL: 36,
+    elbowL: -130,
+    wristL: -10,
+    armR: -40,
+    elbowR: 130,
+    wristR: 10,
+    legL: 3,
+    kneeL: 5,
+    legR: -2,
+    kneeR: 5,
+    label: 'Crying Hands Up',
+  },
+  thinking: {
+    torsoLean: 2,
+    headTilt: -5,
+    armL: 28,
+    elbowL: -78,
+    armR: -42,
+    elbowR: 124,
+    wristR: 8,
+    legL: 3,
+    legR: -4,
+    label: 'Thinking',
+  },
 };
 
 export const DOODLE_EXPRESSION_LABELS: Record<DoodleExpression, string> = {
   happy: 'Happy',
+  smiling: 'Warm Smile',
   winking: 'Winking',
   surprised: 'Surprised',
   sleepy: 'Sleepy',
   excited: 'Excited',
   shy: 'Shy',
+  sad: 'Sad',
+  teary: 'Teary',
+  crying: 'Crying',
 };
+
+interface TearDropRender {
+  y: number;
+  opacity: number;
+  scale: number;
+}
+
+function evalTearDrop(phase: number, offset: number): TearDropRender {
+  const p = (((phase + offset) % 1) + 1) % 1;
+  // Gravity-accelerated fall down the cheek (0..32px)
+  const y = +(32 * p * p).toFixed(2);
+  let opacity = 1;
+  if (p < 0.16) {
+    opacity = p / 0.16;
+  } else if (p > 0.72) {
+    opacity = (1 - p) / 0.28;
+  }
+  const scale = +(0.75 + 0.35 * Math.min(1, p * 2.5)).toFixed(2);
+  return { y, opacity: +Math.max(0, Math.min(1, opacity)).toFixed(2), scale };
+}
 
 @Component({
   selector: 'app-doodle-character',
-  imports: [],
+  imports: [NgTemplateOutlet],
   templateUrl: './doodle-character.html',
   styleUrl: './doodle-character.scss',
 })
-export class DoodleCharacterComponent {
+export class DoodleCharacterComponent implements OnDestroy {
   readonly expression = input<DoodleExpression>('happy');
   readonly emblem = input<DoodleEmblem>('heart');
   readonly animation = input<DoodleAnimation>('idle');
+  readonly handL = input<DoodleHandPose>('auto');
+  readonly handR = input<DoodleHandPose>('auto');
+
+  readonly torsoLean = input<number>(0);
+  readonly headTilt = input<number>(0);
+  readonly bodyY = input<number>(0);
+  readonly squash = input<number>(0);
+  readonly lookX = input<number>(0);
+  readonly lookY = input<number>(0);
+  readonly blink = input<number>(0);
+  readonly tearPhase = input<number>(0);
 
   readonly armL = input<number>(0);
   readonly armR = input<number>(0);
@@ -98,7 +316,7 @@ export class DoodleCharacterComponent {
   readonly wristL = input<number>(0);
   readonly wristR = input<number>(0);
   readonly legL = input<number>(0);
-  readonly legR = input<number>(-18);
+  readonly legR = input<number>(0);
   readonly kneeL = input<number>(0);
   readonly kneeR = input<number>(0);
   readonly ankleL = input<number>(0);
@@ -115,44 +333,354 @@ export class DoodleCharacterComponent {
   readonly paused = input<boolean>(false);
   readonly animationSpeed = input<number>(1);
 
-  protected readonly armLTransform = computed(
-    () => `rotate(${this.armL()} 161 218)`,
+  /** Optional JSON script (object or JSON string) to drive multi-scene animation. */
+  readonly script = input<DoodleVideoScript | string | null>(null);
+  /** Whether script playback loops after the final frame (default: true). */
+  readonly scriptLoop = input<boolean>(true);
+  /** Optional explicit global frame override for deterministic scrubbing/recording. */
+  readonly scriptFrame = input<number | null>(null);
+
+  /** Emits evaluated frame metadata whenever script playback advances. */
+  readonly frameChange = output<EvaluatedVideoFrame>();
+
+  private readonly currentGlobalFrame = signal<number>(0);
+  private rafId: number | null = null;
+  private elapsedMs = 0;
+  private lastTickTs = 0;
+
+  protected readonly parsedScript = computed<DoodleVideoScript | null>(() => {
+    const raw = this.script();
+    if (!raw) return null;
+
+    let candidate: unknown = raw;
+    if (typeof raw === 'string') {
+      try {
+        candidate = JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    const validation = validateDoodleVideoScript(candidate);
+    return validation.valid ? (candidate as DoodleVideoScript) : null;
+  });
+
+  readonly activeScriptFrame = computed<EvaluatedVideoFrame | null>(() => {
+    const parsed = this.parsedScript();
+    if (!parsed) return null;
+    const frame = this.scriptFrame() ?? this.currentGlobalFrame();
+    return evaluateVideoAtFrame(parsed, frame);
+  });
+
+  protected readonly effectiveExpression = computed(
+    () => this.activeScriptFrame()?.state.expression ?? this.expression(),
   );
-  protected readonly armRTransform = computed(
-    () => `rotate(${this.armR()} 237 218)`,
+  protected readonly effectiveEmblem = computed(
+    () => this.activeScriptFrame()?.state.emblem ?? this.emblem(),
   );
-  protected readonly elbowLTransform = computed(
-    () => `rotate(${this.elbowL()} 134 252)`,
+  protected readonly effectiveAnimation = computed(
+    () => this.activeScriptFrame()?.state.animation ?? this.animation(),
   );
-  protected readonly elbowRTransform = computed(
-    () => `rotate(${this.elbowR()} 278 194)`,
+  protected readonly effectiveFlipX = computed(
+    () => this.activeScriptFrame()?.state.flipX ?? this.flipX(),
   );
-  protected readonly wristLTransform = computed(
-    () => `rotate(${this.wristL()} 146 288)`,
+  protected readonly effectivePaused = computed(
+    () => this.activeScriptFrame()?.state.paused ?? this.paused(),
   );
-  protected readonly wristRTransform = computed(
-    () => `rotate(${this.wristR()} 300 144)`,
+  protected readonly effectiveAnimationSpeed = computed(
+    () =>
+      this.activeScriptFrame()?.state.animationSpeed ?? this.animationSpeed(),
   );
-  protected readonly legLTransform = computed(
-    () => `rotate(${this.legL()} 174 313)`,
+  protected readonly effectiveStrokeScale = computed(
+    () => this.activeScriptFrame()?.state.strokeScale ?? this.strokeScale(),
   );
-  protected readonly legRTransform = computed(
-    () => `rotate(${this.legR()} 224 313)`,
+  protected readonly effectiveColorBase = computed(
+    () => this.activeScriptFrame()?.state.colors.colorBase ?? this.colorBase(),
   );
-  protected readonly kneeLTransform = computed(
-    () => `rotate(${this.kneeL()} 172 358)`,
+  protected readonly effectiveColorShade = computed(
+    () =>
+      this.activeScriptFrame()?.state.colors.colorShade ?? this.colorShade(),
   );
-  protected readonly kneeRTransform = computed(
-    () => `rotate(${this.kneeR()} 236 355)`,
+  protected readonly effectiveColorBlush = computed(
+    () =>
+      this.activeScriptFrame()?.state.colors.colorBlush ?? this.colorBlush(),
   );
-  protected readonly ankleLTransform = computed(
-    () => `rotate(${this.ankleL()} 172 402)`,
+  protected readonly effectiveColorEmblem = computed(
+    () =>
+      this.activeScriptFrame()?.state.colors.colorEmblem ?? this.colorEmblem(),
   );
-  protected readonly ankleRTransform = computed(
-    () => `rotate(${this.ankleR()} 244 396)`,
+  protected readonly effectiveStrokeColor = computed(
+    () =>
+      this.activeScriptFrame()?.state.colors.strokeColor ?? this.strokeColor(),
   );
 
+  protected readonly effectiveBodyY = computed(
+    () => this.activeScriptFrame()?.state.bodyY ?? this.bodyY(),
+  );
+  protected readonly effectiveSquash = computed(
+    () => this.activeScriptFrame()?.state.squash ?? this.squash(),
+  );
+  protected readonly effectiveLookX = computed(
+    () => this.activeScriptFrame()?.state.lookX ?? this.lookX(),
+  );
+  protected readonly effectiveLookY = computed(
+    () => this.activeScriptFrame()?.state.lookY ?? this.lookY(),
+  );
+  protected readonly effectiveBlink = computed(
+    () => this.activeScriptFrame()?.state.blink ?? this.blink(),
+  );
+  protected readonly effectiveTearPhase = computed(
+    () => this.activeScriptFrame()?.state.tearPhase ?? this.tearPhase(),
+  );
+
+  protected readonly bodyKinematicsTransform = computed(() => {
+    const sq = this.effectiveSquash();
+    const by = this.effectiveBodyY();
+    if (Math.abs(sq) < 0.0005 && Math.abs(by) < 0.05) {
+      return null;
+    }
+    const sy = +(1 + sq).toFixed(4);
+    const sx = +(1 / Math.sqrt(Math.max(0.5, sy))).toFixed(4);
+    return `translate(0 ${by}) translate(200 406) scale(${sx} ${sy}) translate(-200 -406)`;
+  });
+
+  protected readonly spineTransform = computed(
+    () =>
+      `rotate(${this.activeScriptFrame()?.state.joints.torsoLean ?? this.torsoLean()} 200 306)`,
+  );
+  protected readonly headTransform = computed(
+    () =>
+      `rotate(${this.activeScriptFrame()?.state.joints.headTilt ?? this.headTilt()} 200 206)`,
+  );
+
+  protected readonly armLTransform = computed(
+    () =>
+      `rotate(${this.effectiveArmL()} 162 218)`,
+  );
+  protected readonly elbowLTransform = computed(
+    () =>
+      `rotate(${this.effectiveElbowL()} 148 258)`,
+  );
+  protected readonly wristLTransform = computed(
+    () =>
+      `rotate(${this.activeScriptFrame()?.state.joints.wristL ?? this.wristL()} 152 294)`,
+  );
+
+  protected readonly armRTransform = computed(
+    () =>
+      `rotate(${this.effectiveArmR()} 238 218)`,
+  );
+  protected readonly elbowRTransform = computed(
+    () =>
+      `rotate(${this.effectiveElbowR()} 252 258)`,
+  );
+  protected readonly wristRTransform = computed(
+    () =>
+      `rotate(${this.activeScriptFrame()?.state.joints.wristR ?? this.wristR()} 248 294)`,
+  );
+
+  private readonly effectiveArmL = computed(
+    () => this.activeScriptFrame()?.state.joints.armL ?? this.armL(),
+  );
+  private readonly effectiveElbowL = computed(
+    () => this.activeScriptFrame()?.state.joints.elbowL ?? this.elbowL(),
+  );
+  private readonly effectiveArmR = computed(
+    () => this.activeScriptFrame()?.state.joints.armR ?? this.armR(),
+  );
+  private readonly effectiveElbowR = computed(
+    () => this.activeScriptFrame()?.state.joints.elbowR ?? this.elbowR(),
+  );
+
+  protected readonly effectiveHandL = computed<ResolvedDoodleHandPose>(() => {
+    const fromScript = this.activeScriptFrame()?.state.handL;
+    if (fromScript && fromScript !== 'auto') return fromScript;
+    const explicit = this.handL();
+    if (explicit !== 'auto') return explicit;
+    return this.resolveAutoHand('left');
+  });
+
+  protected readonly effectiveHandR = computed<ResolvedDoodleHandPose>(() => {
+    const fromScript = this.activeScriptFrame()?.state.handR;
+    if (fromScript && fromScript !== 'auto') return fromScript;
+    const explicit = this.handR();
+    if (explicit !== 'auto') return explicit;
+    return this.resolveAutoHand('right');
+  });
+
+  protected readonly handLInnerTransform = computed(() => {
+    // Supinate left hand when raised high outward (> 75 deg) so thumb faces inward toward head
+    const flip = this.effectiveArmL() > 75;
+    return flip
+      ? 'translate(152, 294) rotate(-8) scale(-1, 1)'
+      : 'translate(152, 294) rotate(-8)';
+  });
+
+  protected readonly handRInnerTransform = computed(() => {
+    // Supinate right hand when forearm bends inward across waist/chest/cheek (> 45 deg)
+    const flip = this.effectiveElbowR() > 45;
+    return flip
+      ? 'translate(248, 294) rotate(8) scale(-1, 1)'
+      : 'translate(248, 294) rotate(8)';
+  });
+
+  private resolveAutoHand(side: 'left' | 'right'): ResolvedDoodleHandPose {
+    const action = this.activeScriptFrame()?.state.action ?? this.effectiveAnimation();
+    const arm = side === 'left' ? this.effectiveArmL() : this.effectiveArmR();
+    const elbow = side === 'left' ? this.effectiveElbowL() : this.effectiveElbowR();
+
+    if (action === 'wave') {
+      return side === 'right' ? 'open' : 'relaxed';
+    }
+    if (action === 'cheer' || action === 'jump') {
+      return 'open';
+    }
+    if (action === 'run') {
+      return 'fist';
+    }
+    // High raised arms -> open cheering/waving palm
+    if ((side === 'left' && arm > 95) || (side === 'right' && arm < -95)) {
+      return 'open';
+    }
+    // Sharply folded elbows toward face/chin -> soft cupped hand
+    if ((side === 'left' && elbow < -105) || (side === 'right' && elbow > 105)) {
+      return 'cup';
+    }
+    // Medium inward elbow bend onto waist -> neat fist on hips
+    if ((side === 'left' && arm > 22 && elbow < -65) || (side === 'right' && arm < -22 && elbow > 65)) {
+      return 'fist';
+    }
+    return 'relaxed';
+  }
+
+  protected readonly legLTransform = computed(
+    () =>
+      `rotate(${this.activeScriptFrame()?.state.joints.legL ?? this.legL()} 176 310)`,
+  );
+  protected readonly kneeLTransform = computed(
+    () =>
+      `rotate(${this.activeScriptFrame()?.state.joints.kneeL ?? this.kneeL()} 176 356)`,
+  );
+  protected readonly ankleLTransform = computed(
+    () =>
+      `rotate(${this.activeScriptFrame()?.state.joints.ankleL ?? this.ankleL()} 176 400)`,
+  );
+
+  protected readonly legRTransform = computed(
+    () =>
+      `rotate(${this.activeScriptFrame()?.state.joints.legR ?? this.legR()} 224 310)`,
+  );
+  protected readonly kneeRTransform = computed(
+    () =>
+      `rotate(${this.activeScriptFrame()?.state.joints.kneeR ?? this.kneeR()} 224 356)`,
+  );
+  protected readonly ankleRTransform = computed(
+    () =>
+      `rotate(${this.activeScriptFrame()?.state.joints.ankleR ?? this.ankleR()} 224 400)`,
+  );
+
+  protected readonly gazeTransform = computed(() => {
+    const gx = +(this.effectiveLookX() * 3.4).toFixed(2);
+    const gy = +(this.effectiveLookY() * 2.4).toFixed(2);
+    return `translate(${gx} ${gy})`;
+  });
+
+  protected readonly eyeBlinkScaleY = computed(() =>
+    +(1 - Math.min(0.92, Math.max(0, this.effectiveBlink()))).toFixed(3),
+  );
+
+  protected readonly tearL1 = computed(() =>
+    evalTearDrop(this.effectiveTearPhase(), 0),
+  );
+  protected readonly tearL2 = computed(() =>
+    evalTearDrop(this.effectiveTearPhase(), 0.5),
+  );
+  protected readonly tearR1 = computed(() =>
+    evalTearDrop(this.effectiveTearPhase(), 0.23),
+  );
+  protected readonly tearR2 = computed(() =>
+    evalTearDrop(this.effectiveTearPhase(), 0.73),
+  );
+
+  protected readonly shadowScale = computed(() => {
+    const lift = this.activeScriptFrame()?.state.liftY ?? 0;
+    return +Math.max(0.45, 1 - lift / 95).toFixed(3);
+  });
+
+  constructor() {
+    effect(() => {
+      const frame = this.activeScriptFrame();
+      if (frame) {
+        this.frameChange.emit(frame);
+      }
+    });
+
+    effect(() => {
+      const parsed = this.parsedScript();
+      const externalFrame = this.scriptFrame();
+      const isPaused = this.paused();
+
+      this.stopScriptLoop();
+
+      if (!parsed || externalFrame !== null) {
+        return;
+      }
+
+      this.elapsedMs = 0;
+      this.currentGlobalFrame.set(0);
+
+      if (!isPaused && typeof window !== 'undefined') {
+        this.startScriptLoop(parsed);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.stopScriptLoop();
+  }
+
+  private startScriptLoop(parsed: DoodleVideoScript): void {
+    const fps = Math.max(1, Math.round(parsed.fps || 30));
+    const totalFrames = getTotalFrames(parsed);
+    if (totalFrames <= 0) return;
+
+    this.lastTickTs = performance.now();
+    const tick = (now: number) => {
+      const dtMs = now - this.lastTickTs;
+      this.lastTickTs = now;
+
+      if (!this.effectivePaused()) {
+        this.elapsedMs += dtMs * this.effectiveAnimationSpeed();
+        const rawFrame = Math.floor((this.elapsedMs / 1000) * fps);
+
+        if (rawFrame >= totalFrames) {
+          if (this.scriptLoop()) {
+            const wrapped = rawFrame % totalFrames;
+            this.currentGlobalFrame.set(wrapped);
+          } else {
+            this.currentGlobalFrame.set(totalFrames - 1);
+            this.rafId = null;
+            return;
+          }
+        } else {
+          this.currentGlobalFrame.set(Math.max(0, rawFrame));
+        }
+      }
+
+      this.rafId = requestAnimationFrame(tick);
+    };
+
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  private stopScriptLoop(): void {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
+
   protected sw(base: number): number {
-    return +(base * this.strokeScale()).toFixed(2);
+    return +(base * this.effectiveStrokeScale()).toFixed(2);
   }
 }

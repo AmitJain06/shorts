@@ -56,4 +56,27 @@ describe('ScenePageComponent', () => {
 
     expect(stage.classList.contains('ratio-9-16')).toBe(true);
   });
+
+  it('should send JSON script from the JSON tab to DoodleCharacterComponent', () => {
+    const fixture = TestBed.createComponent(ScenePageComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    const jsonTab = Array.from(el.querySelectorAll('.tab-btn')).find((b) =>
+      b.textContent?.trim() === 'JSON',
+    ) as HTMLButtonElement;
+    expect(jsonTab).toBeTruthy();
+    jsonTab.click();
+    fixture.detectChanges();
+
+    const runBtn = Array.from(el.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Run on Character'),
+    ) as HTMLButtonElement;
+    expect(runBtn).toBeTruthy();
+    runBtn.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.script-player-layer .doodle-script-stage')).toBeTruthy();
+    expect(el.querySelector('.doodle-script-stage')?.getAttribute('data-scene-id')).toBe('walk-smiling');
+  });
 });

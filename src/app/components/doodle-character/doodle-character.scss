@@ -10,7 +10,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.15s ease;
 }
 
 .doodle-wrapper.is-flipped {
@@ -25,182 +24,221 @@
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.06));
 }
 
-@keyframes idleBounce {
+/* Fallback CSS animations for manual non-script mode */
+@keyframes idleBreathe {
   0%,
   100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: translateY(0px) scaleY(1);
   }
   50% {
-    transform: translateY(-7px) rotate(0.6deg);
+    transform: translateY(-3px) scaleY(1.012);
   }
 }
 
-@keyframes waveArm {
+@keyframes idleArmDriftL {
   0%,
   100% {
     transform: rotate(0deg);
   }
   50% {
-    transform: rotate(-12deg);
+    transform: rotate(2.5deg);
   }
 }
 
-@keyframes waveForearm {
+@keyframes idleArmDriftR {
   0%,
   100% {
     transform: rotate(0deg);
   }
   50% {
-    transform: rotate(-14deg);
+    transform: rotate(-2.5deg);
   }
 }
 
 @keyframes jumpBody {
   0%,
   100% {
-    transform: translateY(0px) scaleY(1);
+    transform: translateY(0px) scale(1, 1);
   }
-  15% {
-    transform: translateY(8px) scaleY(0.95);
+  16% {
+    transform: translateY(8px) scale(1.05, 0.94);
   }
-  45% {
-    transform: translateY(-38px) scaleY(1.04);
+  48% {
+    transform: translateY(-36px) scale(0.97, 1.04);
   }
-  75% {
-    transform: translateY(0px) scaleY(0.96);
+  80% {
+    transform: translateY(3px) scale(1.03, 0.97);
   }
 }
 
 @keyframes walkBob {
   0%,
+  50%,
   100% {
-    transform: translateY(0px);
+    transform: translateY(2px);
   }
-  25% {
-    transform: translateY(-6px);
-  }
-  50% {
-    transform: translateY(0px);
-  }
+  25%,
   75% {
-    transform: translateY(-6px);
+    transform: translateY(-3.5px);
   }
 }
 
 @keyframes walkLegL {
   0%,
   100% {
-    transform: rotate(22deg);
+    transform: rotate(-21deg);
   }
   50% {
-    transform: rotate(-22deg);
+    transform: rotate(22deg);
   }
 }
 
 @keyframes walkLegR {
   0%,
   100% {
-    transform: rotate(-22deg);
-  }
-  50% {
     transform: rotate(22deg);
   }
-}
-
-@keyframes walkArmL {
-  0%,
-  100% {
-    transform: rotate(-18deg);
-  }
   50% {
-    transform: rotate(18deg);
-  }
-}
-
-@keyframes walkArmR {
-  0%,
-  100% {
-    transform: rotate(18deg);
-  }
-  50% {
-    transform: rotate(-18deg);
+    transform: rotate(-21deg);
   }
 }
 
 @keyframes walkKneeL {
   0%,
   100% {
-    transform: rotate(6deg);
+    transform: rotate(4deg);
+  }
+  25% {
+    transform: rotate(13deg);
   }
   50% {
-    transform: rotate(22deg);
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(34deg);
   }
 }
 
 @keyframes walkKneeR {
   0%,
   100% {
-    transform: rotate(22deg);
+    transform: rotate(8deg);
+  }
+  25% {
+    transform: rotate(34deg);
   }
   50% {
-    transform: rotate(6deg);
+    transform: rotate(4deg);
+  }
+  75% {
+    transform: rotate(13deg);
+  }
+}
+
+@keyframes walkArmL {
+  0%,
+  100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes walkArmR {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes walkElbowL {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+
+@keyframes walkElbowR {
+  0%,
+  100% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(-6deg);
   }
 }
 
 .anim-idle #character-root {
-  transform-origin: 200px 360px;
-  animation: idleBounce calc(2.6s / var(--anim-speed, 1)) ease-in-out infinite;
+  transform-origin: 200px 406px;
+  animation: idleBreathe calc(3.2s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
+.anim-idle #arm-left-anim {
+  transform-origin: 162px 218px;
+  animation: idleArmDriftL calc(3.2s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-idle #arm-right-anim {
-  transform-origin: 237px 218px;
-  animation: waveArm calc(1.4s / var(--anim-speed, 1)) ease-in-out infinite;
-}
-
-.anim-idle #arm-right-elbow-anim {
-  transform-origin: 278px 194px;
-  animation: waveForearm calc(1.4s / var(--anim-speed, 1)) ease-in-out infinite;
+  transform-origin: 238px 218px;
+  animation: idleArmDriftR calc(3.2s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-jump #character-root {
-  transform-origin: 200px 360px;
+  transform-origin: 200px 406px;
   animation: jumpBody calc(1.05s / var(--anim-speed, 1))
     cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
 }
 
 .anim-walk #character-root {
-  transform-origin: 200px 360px;
-  animation: walkBob calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+  transform-origin: 200px 406px;
+  animation: walkBob calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #leg-left-anim {
-  transform-origin: 174px 313px;
-  animation: walkLegL calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+  transform-origin: 176px 310px;
+  animation: walkLegL calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #leg-left-knee-anim {
-  transform-origin: 172px 358px;
-  animation: walkKneeL calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+  transform-origin: 176px 356px;
+  animation: walkKneeL calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #leg-right-anim {
-  transform-origin: 224px 313px;
-  animation: walkLegR calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+  transform-origin: 224px 310px;
+  animation: walkLegR calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #leg-right-knee-anim {
-  transform-origin: 236px 355px;
-  animation: walkKneeR calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+  transform-origin: 224px 356px;
+  animation: walkKneeR calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #arm-left-anim {
-  transform-origin: 161px 218px;
-  animation: walkArmL calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+  transform-origin: 162px 218px;
+  animation: walkArmL calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
+.anim-walk #arm-left-elbow-anim {
+  transform-origin: 148px 258px;
+  animation: walkElbowL calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .anim-walk #arm-right-anim {
-  transform-origin: 237px 218px;
-  animation: walkArmR calc(0.9s / var(--anim-speed, 1)) ease-in-out infinite;
+  transform-origin: 238px 218px;
+  animation: walkArmR calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
+}
+
+.anim-walk #arm-right-elbow-anim {
+  transform-origin: 252px 258px;
+  animation: walkElbowR calc(0.75s / var(--anim-speed, 1)) ease-in-out infinite;
 }
 
 .is-paused #character-root,
@@ -213,4 +251,118 @@
 .is-paused #leg-right-anim,
 .is-paused #leg-right-knee-anim {
   animation-play-state: paused !important;
+}
+
+/* JSON Script Stage & Ground-Anchored Actor */
+.doodle-script-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  aspect-ratio: 9 / 16;
+
+  &.ratio-16-9 {
+    aspect-ratio: 16 / 9;
+  }
+
+  &.ratio-1-1 {
+    aspect-ratio: 1 / 1;
+  }
+
+  &.ratio-4-3 {
+    aspect-ratio: 4 / 3;
+  }
+
+  &.bg-stage {
+    background: linear-gradient(180deg, #fffaf2 0%, #f5ecdc 76%, #eadbc5 76%, #dfd0b8 100%);
+  }
+
+  &.bg-warm {
+    background: #fbf4e8;
+  }
+
+  &.bg-white {
+    background: #ffffff;
+  }
+
+  &.bg-grid {
+    background-color: #fcfbfa;
+    background-image:
+      linear-gradient(to right, rgba(30, 30, 30, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(30, 30, 30, 0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  &.bg-dark {
+    background: #18181b;
+  }
+}
+
+.doodle-stage-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 76%;
+  height: 2px;
+  background: rgba(30, 30, 30, 0.1);
+  pointer-events: none;
+}
+
+/*
+ * Ground-anchored actor:
+ * Feet soles sit at y = 406 inside viewBox 0..440 (92.27% from top).
+ * Anchoring transform-origin and translate at (50%, 92.27%) guarantees
+ * (x%, y%) is the exact ground contact point and scaling (+30%, etc.)
+ * grows upward from the floor without feet ever sinking or floating!
+ */
+.doodle-script-actor {
+  position: absolute;
+  width: 34%;
+  max-width: 230px;
+  transform-origin: 50% 92.27%;
+  transform: translate(-50%, -92.27%) scale(var(--actor-scale, 1));
+  will-change: left, top, transform;
+}
+
+.doodle-ground-shadow {
+  position: absolute;
+  left: 50%;
+  top: 92.6%;
+  width: 48%;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(30, 25, 20, 0.2) 0%, rgba(30, 25, 20, 0) 74%);
+  transform: translate(-50%, -50%) scale(var(--shadow-scale, 1));
+  pointer-events: none;
+}
+
+.doodle-speech-bubble {
+  position: absolute;
+  bottom: 91%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 210px;
+  padding: 6px 13px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #1e1e1e;
+  color: #1e1e1e;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  z-index: 2;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #1e1e1e;
+  }
 }
