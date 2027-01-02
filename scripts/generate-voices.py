@@ -22,12 +22,101 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import wave
 from pathlib import Path
 from typing import Any
+
+
+def load_dotenv_into_environ() -> None:
+    """Loads workspace .env values into os.environ if not already non-empty."""
+    env_path = Path.cwd() / ".env"
+    if not env_path.exists():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and val and not os.environ.get(key):
+            os.environ[key] = val
+
+
+ELEVENLABS_EMOTION_MAP: dict[str, dict[str, Any]] = {
+    "neutral": {
+        "v3_tag": "",
+        "v3_stability": 0.5,
+        "stability": 0.55,
+        "similarity_boost": 0.78,
+        "style": 0.15,
+        "speed": 1.0,
+    },
+    "happy": {
+        "v3_tag": "[cheerfully]",
+        "v3_stability": 0.5,
+        "stability": 0.42,
+        "similarity_boost": 0.78,
+        "style": 0.45,
+        "speed": 1.04,
+    },
+    "excited": {
+        "v3_tag": "[excited]",
+        "v3_stability": 0.0,
+        "stability": 0.32,
+        "similarity_boost": 0.78,
+        "style": 0.72,
+        "speed": 1.08,
+    },
+    "curious": {
+        "v3_tag": "[curious]",
+        "v3_stability": 0.5,
+        "stability": 0.45,
+        "similarity_boost": 0.78,
+        "style": 0.40,
+        "speed": 1.0,
+    },
+    "surprised": {
+        "v3_tag": "[gasps] [surprised]",
+        "v3_stability": 0.0,
+        "stability": 0.30,
+        "similarity_boost": 0.75,
+        "style": 0.75,
+        "speed": 1.06,
+    },
+    "confident": {
+        "v3_tag": "[confident]",
+        "v3_stability": 0.5,
+        "stability": 0.58,
+        "similarity_boost": 0.82,
+        "style": 0.35,
+        "speed": 1.02,
+    },
+    "panicked": {
+        "v3_tag": "[panicked] [rushed]",
+        "v3_stability": 0.0,
+        "stability": 0.28,
+        "similarity_boost": 0.75,
+        "style": 0.80,
+        "speed": 1.14,
+    },
+    "crying": {
+        "v3_tag": "[sad] [sighs]",
+        "v3_stability": 0.0,
+        "stability": 0.32,
+        "similarity_boost": 0.75,
+        "style": 0.78,
+        "speed": 0.92,
+    },
+}
 
 # Prosody presets for edge-tts (rate, pitch, volume) mapped to character emotions
 EMOTION_PROSODY: dict[str, dict[str, str]] = {
@@ -89,18 +178,34 @@ async def synth_edge_line(
     voice: str,
     emotion: str,
     output_path: Path,
+    retries: int = 4,
 ) -> None:
     import edge_tts
 
     prosody = EMOTION_PROSODY.get(emotion, EMOTION_PROSODY["neutral"])
-    communicate = edge_tts.Communicate(
-        text=text,
-        voice=voice,
-        rate=prosody["rate"],
-        pitch=prosody["pitch"],
-        volume=prosody["volume"],
-    )
-    await communicate.save(str(output_path))
+    last_err: Exception | None = None
+    for attempt in range(1, retries + 1):
+        try:
+            communicate = edge_tts.Communicate(
+                text=text,
+                voice=voice,
+                rate=prosody["rate"],
+                pitch=prosody["pitch"],
+                volume=prosody["volume"],
+            )
+            await communicate.save(str(output_path))
+            await asyncio.sleep(0.25)
+            return
+        except Exception as exc:
+            last_err = exc
+            if attempt < retries:
+                wait_sec = 0.9 * attempt
+                print(
+                    f"    [retry {attempt}/{retries - 1}] edge-tts transient error, retrying in {wait_sec:.1f}s..."
+                )
+                await asyncio.sleep(wait_sec)
+    assert last_err is not None
+    raise last_err
 
 
 def synth_gemini_line(
@@ -152,6 +257,102 @@ def synth_gemini_line(
             return
 
     raise RuntimeError("Gemini TTS response contained no audio payload.")
+
+
+def synth_elevenlabs_line(
+    text: str,
+    voice_id: str,
+    model_id: str,
+    emotion: str,
+    output_path: Path,
+    previous_text: str | None = None,
+    next_text: str | None = None,
+    retries: int = 3,
+) -> None:
+    api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError(
+            "ELEVENLABS_API_KEY is missing. Add ELEVENLABS_API_KEY=... to .env."
+        )
+
+    preset = ELEVENLABS_EMOTION_MAP.get(emotion, ELEVENLABS_EMOTION_MAP["neutral"])
+    is_v3 = model_id == "eleven_v3"
+    final_text = text.strip()
+
+    if is_v3:
+        if preset["v3_tag"] and not final_text.startswith("["):
+            final_text = f"{preset['v3_tag']} {final_text}"
+        payload: dict[str, Any] = {
+            "text": final_text,
+            "model_id": model_id,
+            "voice_settings": {
+                "stability": preset["v3_stability"],
+                "similarity_boost": preset["similarity_boost"],
+                "speed": preset["speed"],
+            },
+        }
+    else:
+        final_text = re.sub(
+            r"\[(excited|cheerfully|curious|gasps|surprised|confident|panicked|rushed|sad|sighs|laughs|whispers|pause)\]\s*",
+            "",
+            final_text,
+            flags=re.IGNORECASE,
+        )
+        payload = {
+            "text": final_text,
+            "model_id": model_id,
+            "voice_settings": {
+                "stability": preset["stability"],
+                "similarity_boost": preset["similarity_boost"],
+                "style": preset["style"],
+                "use_speaker_boost": True,
+                "speed": preset["speed"],
+            },
+        }
+        if previous_text:
+            payload["previous_text"] = previous_text
+        if next_text:
+            payload["next_text"] = next_text
+
+    url = (
+        f"https://api.elevenlabs.io/v1/text-to-speech/"
+        f"{urllib.parse.quote(voice_id)}?output_format=mp3_44100_128"
+    )
+    body_bytes = json.dumps(payload).encode("utf-8")
+
+    last_err: Exception | None = None
+    for attempt in range(1, retries + 1):
+        req = urllib.request.Request(
+            url,
+            data=body_bytes,
+            method="POST",
+            headers={
+                "xi-api-key": api_key,
+                "Content-Type": "application/json",
+                "Accept": "audio/mpeg",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                audio_bytes = resp.read()
+            output_path.write_bytes(audio_bytes)
+            time.sleep(0.18)
+            return
+        except urllib.error.HTTPError as err:
+            err_body = err.read().decode("utf-8", errors="replace")
+            last_err = RuntimeError(f"ElevenLabs HTTP {err.code}: {err_body[:300]}")
+            if err.code in (401, 403, 422):
+                raise last_err from err
+        except Exception as exc:
+            last_err = exc
+
+        if attempt < retries:
+            wait_s = 1.2 * attempt
+            print(f"    [retry {attempt}/{retries - 1}] ElevenLabs retry in {wait_s:.1f}s...")
+            time.sleep(wait_s)
+
+    assert last_err is not None
+    raise last_err
 
 
 def fit_line_to_slot(src: Path, dst: Path, slot_sec: float) -> tuple[float, float]:
@@ -238,19 +439,37 @@ async def generate_from_script(
     script_path: Path,
     engine: str,
     gemini_model: str,
+    elevenlabs_voice_override: str | None = None,
+    elevenlabs_model: str = "eleven_v3",
 ) -> None:
+    load_dotenv_into_environ()
     data = json.loads(script_path.read_text(encoding="utf-8"))
     workspace_root = Path.cwd()
     total_duration_sec = float(data["totalDurationSec"])
     output_mp3 = workspace_root / data["output"]
     manifest_path = output_mp3.with_suffix(".manifest.json")
-    voices_map = data["voices"].get(engine, {})
+    voices_map = data.get("voices", {}).get(engine, {})
     language_code = "hi-IN" if data.get("language") == "hi" else "en-IN"
 
     if engine == "gemini" and not os.environ.get("GEMINI_API_KEY"):
         raise SystemExit(
-            "GEMINI_API_KEY is not set. Set GEMINI_API_KEY or run with --engine edge."
+            "GEMINI_API_KEY is not set. Set GEMINI_API_KEY in .env or run with --engine edge."
         )
+    if engine == "elevenlabs" and not os.environ.get("ELEVENLABS_API_KEY"):
+        raise SystemExit(
+            "ELEVENLABS_API_KEY is not set. Add ELEVENLABS_API_KEY=... to .env first."
+        )
+
+    default_eleven_voice = (
+        elevenlabs_voice_override
+        or os.environ.get("ELEVENLABS_VOICE_ID", "").strip()
+        or "d0grukerEzs069eKIauC"
+    )
+    resolved_eleven_model = (
+        elevenlabs_model
+        or os.environ.get("ELEVENLABS_MODEL_ID", "").strip()
+        or "eleven_v3"
+    )
 
     print(
         f"[voices] Generating {len(data['lines'])} lines for '{data['id']}' using engine={engine}..."
@@ -258,10 +477,11 @@ async def generate_from_script(
 
     clips: list[dict[str, Any]] = []
     manifest_lines: list[dict[str, Any]] = []
+    all_lines: list[dict[str, Any]] = data["lines"]
 
     with tempfile.TemporaryDirectory(prefix="doodle_tts_") as tmpdir:
         tmp = Path(tmpdir)
-        for i, line in enumerate(data["lines"], start=1):
+        for i, line in enumerate(all_lines, start=1):
             beat_id = line["beatId"]
             speaker = line.get("speaker", "L")
             emotion = line.get("emotion", "neutral")
@@ -270,15 +490,37 @@ async def generate_from_script(
             end_sec = float(line["endSec"])
             slot_sec = max(0.3, end_sec - start_sec)
 
-            voice = voices_map.get(speaker) or voices_map.get("narrator")
-            if not voice:
-                raise SystemExit(f"No voice mapped for speaker '{speaker}' in engine '{engine}'.")
+            if engine == "elevenlabs":
+                voice = (
+                    elevenlabs_voice_override
+                    or voices_map.get(speaker)
+                    or voices_map.get("narrator")
+                    or default_eleven_voice
+                )
+            else:
+                voice = voices_map.get(speaker) or voices_map.get("narrator")
+                if not voice:
+                    raise SystemExit(
+                        f"No voice mapped for speaker '{speaker}' in engine '{engine}'."
+                    )
 
             raw_clip = tmp / f"{i:02d}_{beat_id}_raw.mp3"
             fit_clip = tmp / f"{i:02d}_{beat_id}_fit.mp3"
 
             if engine == "edge":
                 await synth_edge_line(text, voice, emotion, raw_clip)
+            elif engine == "elevenlabs":
+                prev_txt = all_lines[i - 2]["text"] if i > 1 else None
+                next_txt = all_lines[i]["text"] if i < len(all_lines) else None
+                synth_elevenlabs_line(
+                    text=text,
+                    voice_id=voice,
+                    model_id=resolved_eleven_model,
+                    emotion=emotion,
+                    output_path=raw_clip,
+                    previous_text=prev_txt,
+                    next_text=next_txt,
+                )
             else:
                 synth_gemini_line(
                     text, voice, language_code, emotion, raw_clip, gemini_model
@@ -335,9 +577,19 @@ def main() -> None:
     )
     parser.add_argument(
         "--engine",
-        choices=["edge", "gemini"],
+        choices=["edge", "elevenlabs", "gemini"],
         default="edge",
         help="TTS engine (default: edge)",
+    )
+    parser.add_argument(
+        "--elevenlabs-voice",
+        default=None,
+        help="ElevenLabs voice_id override (defaults to ELEVENLABS_VOICE_ID in .env)",
+    )
+    parser.add_argument(
+        "--elevenlabs-model",
+        default=None,
+        help="ElevenLabs model_id (default: eleven_v3 or ELEVENLABS_MODEL_ID in .env)",
     )
     parser.add_argument(
         "--gemini-model",
@@ -362,7 +614,15 @@ def main() -> None:
     if not script_path.exists():
         raise SystemExit(f"Dialogue script not found: {script_path}")
 
-    asyncio.run(generate_from_script(script_path, args.engine, args.gemini_model))
+    asyncio.run(
+        generate_from_script(
+            script_path,
+            args.engine,
+            args.gemini_model,
+            args.elevenlabs_voice,
+            args.elevenlabs_model or "eleven_v3",
+        )
+    )
 
 
 if __name__ == "__main__":

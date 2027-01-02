@@ -1,0 +1,214 @@
+<div class="studio-shell">
+  <header class="studio-header">
+    <div class="brand">
+      <div class="brand-badge">&#9889;</div>
+      <div>
+        <h1>AI Story Studio</h1>
+        <p>Prompt your LLM, iterate with updates, generate full Hinglish dialog JSON &amp; edit server-side agent files</p>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <a routerLink="/story-writer" class="nav-pill">Story Writer</a>
+      <a routerLink="/voice-lab" class="nav-pill">Voice Lab</a>
+      <a routerLink="/yt-short" class="nav-pill">YT Short</a>
+      <a routerLink="/scene" class="nav-pill">Scene</a>
+    </nav>
+  </header>
+
+  <main class="studio-grid">
+    <!-- LEFT: Prompt -> LLM Response -> Follow-up Update -> Dialog Creator -->
+    <section class="panel chat-panel">
+      <div class="config-bar">
+        <div class="seg-group">
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="activeAgent() === 'story-writer'"
+            (click)="switchChatAgent('story-writer')"
+          >
+            1. Story Writer
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="activeAgent() === 'dialog-creator'"
+            (click)="switchChatAgent('dialog-creator')"
+          >
+            2. Dialog Creator
+          </button>
+        </div>
+
+        <div class="llm-config">
+          <select
+            class="mini-select"
+            [value]="provider()"
+            (change)="setProvider($any($event.target).value)"
+            aria-label="LLM provider"
+          >
+            <option value="gemini">Gemini {{ envHasGemini() ? '(env key)' : '' }}</option>
+            <option value="openai">OpenAI {{ envHasOpenAi() ? '(env key)' : '' }}</option>
+            <option value="ollama">Ollama (Local)</option>
+          </select>
+
+          <input
+            type="text"
+            class="mini-input model-input"
+            [value]="model()"
+            (input)="model.set($any($event.target).value)"
+            placeholder="Model name"
+            aria-label="Model name"
+          />
+
+          @if (provider() !== 'ollama') {
+            <input
+              type="password"
+              class="mini-input key-input"
+              [value]="apiKey()"
+              (input)="apiKey.set($any($event.target).value)"
+              placeholder="API key (optional if env set)"
+              aria-label="API key"
+            />
+          }
+        </div>
+      </div>
+
+      <div class="chat-feed">
+        @if (messages().length === 0) {
+          <div class="empty-chat">
+            <strong>How to use this studio:</strong>
+            <ol>
+              <li>Write your prompt below and click <strong>Send to LLM</strong> (uses <code>AGENT.md</code> + <code>story-writer.md</code>).</li>
+              <li>Read the story response and send follow-up updates until you love it.</li>
+              <li>Click <strong>Send Story &rarr; Dialog Creator</strong> to generate the Hinglish JSON for Madhur.</li>
+              <li>Click <strong>Save Dialog JSON</strong>, then open <strong>Story Writer</strong> to check &amp; build the MP3!</li>
+            </ol>
+          </div>
+        } @else {
+          @for (msg of messages(); track $index) {
+            <article class="msg-card" [class]="msg.role">
+              <div class="msg-head">
+                <span class="role-tag">
+                  {{ msg.role === 'user' ? 'You' : msg.agentId }}
+                </span>
+              </div>
+              <pre class="msg-body">{{ msg.content }}</pre>
+            </article>
+          }
+        }
+      </div>
+
+      <div class="quick-actions">
+        <button
+          type="button"
+          class="btn-soft"
+          [disabled]="!latestAssistantReply() || isSending()"
+          (click)="handoffToDialogCreator()"
+        >
+          Send Story &rarr; Dialog Creator
+        </button>
+
+        @if (hasExtractedJson()) {
+          <button
+            type="button"
+            class="btn-green"
+            (click)="saveExtractedDialogJson('hi')"
+          >
+            Save Dialog JSON (HI)
+          </button>
+        }
+
+        <button
+          type="button"
+          class="btn-soft"
+          [disabled]="messages().length === 0"
+          (click)="clearChat()"
+        >
+          Clear Chat
+        </button>
+      </div>
+
+      @if (chatStatus()) {
+        <div class="banner ok">{{ chatStatus() }}</div>
+      }
+      @if (chatError()) {
+        <div class="banner err">{{ chatError() }}</div>
+      }
+
+      <div class="composer">
+        <textarea
+          rows="3"
+          [value]="promptInput()"
+          (input)="promptInput.set($any($event.target).value)"
+          placeholder="Write your story prompt or follow-up update here..."
+        ></textarea>
+        <button
+          type="button"
+          class="btn-send"
+          [disabled]="isSending() || !promptInput().trim()"
+          (click)="sendPrompt()"
+        >
+          {{ isSending() ? 'Thinking...' : 'Send to ' + (activeAgent() === 'story-writer' ? 'Story Writer' : 'Dialog Creator') }}
+        </button>
+      </div>
+    </section>
+
+    <!-- RIGHT: Live Server-Side Agent File Editor -->
+    <aside class="panel files-panel">
+      <div class="files-head">
+        <div>
+          <h2>Server-Side Agent Files</h2>
+          <p>Edits are saved to disk and injected into the next LLM call automatically.</p>
+        </div>
+        <button
+          type="button"
+          class="btn-soft"
+          (click)="loadAgentFiles()"
+        >
+          Reload
+        </button>
+      </div>
+
+      <div class="file-tabs">
+        @for (f of agentFiles(); track f.id) {
+          <button
+            type="button"
+            class="file-tab"
+            [class.active]="selectedFileId() === f.id"
+            (click)="selectAgentFile(f.id)"
+          >
+            {{ f.label }}
+          </button>
+        }
+      </div>
+
+      @if (selectedFile(); as file) {
+        <div class="file-meta">
+          <code>{{ file.relPath }}</code>
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="fileBusy() || !fileDirty()"
+            (click)="saveSelectedAgentFile()"
+          >
+            {{ fileBusy() ? 'Saving...' : fileDirty() ? 'Save Agent File *' : 'Saved ✓' }}
+          </button>
+        </div>
+
+        <textarea
+          class="agent-md-editor"
+          spellcheck="false"
+          [value]="fileDraft()"
+          (input)="onDraftInput($any($event.target).value)"
+        ></textarea>
+      }
+
+      @if (fileStatus()) {
+        <div class="banner ok">{{ fileStatus() }}</div>
+      }
+      @if (fileError()) {
+        <div class="banner err">{{ fileError() }}</div>
+      }
+    </aside>
+  </main>
+</div>

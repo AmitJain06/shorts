@@ -15,6 +15,8 @@
     </div>
 
     <div class="controls">
+      <a routerLink="/agent-studio" class="ctrl-btn nav-link">AI Studio</a>
+      <a routerLink="/story-writer" class="ctrl-btn nav-link">Story Writer</a>
       <a routerLink="/voice-lab" class="ctrl-btn nav-link">Voice Lab</a>
       <a routerLink="/scene" class="ctrl-btn nav-link">Scene Studio</a>
 
@@ -23,6 +25,16 @@
       </button>
       <button type="button" class="ctrl-btn" (click)="restart()">
         Restart
+      </button>
+
+      <button
+        type="button"
+        class="ctrl-btn"
+        [class.active]="storyVersion() === 'v2'"
+        title="Switch between New Story V2 and Original Story V1 (both preserved)"
+        (click)="toggleStoryVersion()"
+      >
+        {{ storyVersion() === 'v2' ? 'Story: V2 (New)' : 'Story: V1' }}
       </button>
 
       @for (spd of speedOptions; track spd) {
@@ -105,7 +117,7 @@
       <!-- 1. Top Segmented Act Progress + Chapter Header -->
       <div class="frame-top-bar">
         <div class="progress-segments" aria-hidden="true">
-          @for (act of acts; track act.id) {
+          @for (act of acts(); track act.id) {
             <div class="segment-track">
               <div
                 class="segment-fill"
@@ -334,7 +346,7 @@
       </div>
 
       <nav class="scene-switcher" aria-label="Story acts">
-        @for (act of acts; track act.id) {
+        @for (act of acts(); track act.id) {
           <button
             type="button"
             class="scene-pill"

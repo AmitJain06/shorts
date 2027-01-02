@@ -21,6 +21,10 @@ import {
   StoryActMeta,
   evaluateContainerShortAtTimeMs,
 } from '../../models/container-water-story';
+import {
+  STORY_V2_ACTS,
+  evaluateContainerShortV2AtTimeMs,
+} from '../../models/container-water-v2-story';
 
 interface SelectionRect {
   x: number;
@@ -33,17 +37,29 @@ type ResizeCorner = 'nw' | 'ne' | 'sw' | 'se';
 export type ShortRatioId = '9:16' | '9:14';
 export type ShortTheme = 'paper' | 'dark';
 export type VoiceMode = 'off' | 'en' | 'hi' | 'tts';
+export type StoryVersionId = 'v2' | 'v1';
 
-const VOICE_TRACKS: Record<'en' | 'hi', { url: string; workspacePath: string }> = {
-  en: {
+function resolveVoiceTrack(
+  storyVersion: StoryVersionId,
+  mode: 'en' | 'hi',
+): { url: string; workspacePath: string } {
+  if (mode === 'hi' && storyVersion === 'v2') {
+    return {
+      url: '/audio/container-water-v2-hi.mp3',
+      workspacePath: 'public/audio/container-water-v2-hi.mp3',
+    };
+  }
+  if (mode === 'hi') {
+    return {
+      url: '/audio/container-water-hi.mp3',
+      workspacePath: 'public/audio/container-water-hi.mp3',
+    };
+  }
+  return {
     url: '/audio/container-water-en.mp3',
     workspacePath: 'public/audio/container-water-en.mp3',
-  },
-  hi: {
-    url: '/audio/container-water-hi.mp3',
-    workspacePath: 'public/audio/container-water-hi.mp3',
-  },
-};
+  };
+}
 
 declare global {
   interface Window {
@@ -72,7 +88,10 @@ export class YtShort implements OnDestroy {
   @ViewChild('voiceAudioEl') private voiceAudioRef?: ElementRef<HTMLAudioElement>;
 
   protected readonly heights = CONTAINER_HEIGHTS;
-  protected readonly acts = STORY_ACTS;
+  protected readonly storyVersion = signal<StoryVersionId>('v2');
+  protected readonly acts = computed(() =>
+    this.storyVersion() === 'v2' ? STORY_V2_ACTS : STORY_ACTS,
+  );
   protected readonly totalDurationSec = STORY_TOTAL_DURATION_SEC;
 
   protected readonly fpsOptions = [30, 45, 60] as const;
@@ -88,7 +107,9 @@ export class YtShort implements OnDestroy {
   protected readonly voiceEnabled = computed(() => this.voiceMode() !== 'off');
   protected readonly voiceAudioUrl = computed(() => {
     const mode = this.voiceMode();
-    return mode === 'en' || mode === 'hi' ? VOICE_TRACKS[mode].url : null;
+    return mode === 'en' || mode === 'hi'
+      ? resolveVoiceTrack(this.storyVersion(), mode).url
+      : null;
   });
   protected readonly showShortsUi = signal(false);
   protected readonly liked = signal(false);
@@ -96,9 +117,11 @@ export class YtShort implements OnDestroy {
   /** Master deterministic timeline clock in milliseconds [0 .. 115000). */
   protected readonly currentTimeMs = signal<number>(0);
 
-  /** Synchronized stage state evaluated purely from `currentTimeMs()`. */
+  /** Synchronized stage state evaluated purely from `currentTimeMs()` and active story version. */
   protected readonly stage = computed(() =>
-    evaluateContainerShortAtTimeMs(this.currentTimeMs()),
+    this.storyVersion() === 'v2'
+      ? evaluateContainerShortV2AtTimeMs(this.currentTimeMs())
+      : evaluateContainerShortAtTimeMs(this.currentTimeMs()),
   );
 
   protected readonly activeActIndex = computed(() => this.stage().act.index);
@@ -146,6 +169,9 @@ export class YtShort implements OnDestroy {
         ? new URLSearchParams(window.location.search)
         : null;
 
+    if (params?.get('story') === 'v1' || params?.get('story') === 'v2') {
+      this.storyVersion.set(params.get('story') as StoryVersionId);
+    }
     if (params?.get('theme') === 'dark' || params?.get('theme') === 'paper') {
       this.theme.set(params.get('theme') as ShortTheme);
     }
@@ -266,10 +292,24 @@ export class YtShort implements OnDestroy {
     this.theme.update((t) => (t === 'paper' ? 'dark' : 'paper'));
   }
 
+  protected toggleStoryVersion(): void {
+    const next: StoryVersionId = this.storyVersion() === 'v2' ? 'v1' : 'v2';
+    this.storyVersion.set(next);
+    this.lastSpokenBeatId = null;
+    this.currentTimeMs.set(0);
+    const mode = this.voiceMode();
+    if (mode === 'en' || mode === 'hi') {
+      this.audioFilePath.set(resolveVoiceTrack(next, mode).workspacePath);
+    }
+    this.syncAudioElementTime(0);
+  }
+
   protected setVoiceMode(mode: VoiceMode): void {
     this.voiceMode.set(mode);
     if (mode === 'en' || mode === 'hi') {
-      this.audioFilePath.set(VOICE_TRACKS[mode].workspacePath);
+      this.audioFilePath.set(
+        resolveVoiceTrack(this.storyVersion(), mode).workspacePath,
+      );
     }
     this.syncAudioElementTime(this.currentTimeMs() / 1000);
   }
@@ -454,6 +494,7 @@ export class YtShort implements OnDestroy {
     try {
       const base = new URL(window.location.href);
       base.searchParams.set('record', '1');
+      base.searchParams.set('story', this.storyVersion());
       base.searchParams.set('theme', this.theme());
       base.searchParams.set('ratio', this.ratio());
       base.searchParams.set('ui', this.showShortsUi() ? '1' : '0');

@@ -10,6 +10,9 @@
     "recorder": "node scripts/recorder-server.mjs",
     "voice:en": "python scripts/generate-voices.py scripts/dialogue/container-water-en.json",
     "voice:hi": "python scripts/generate-voices.py scripts/dialogue/container-water-hi.json",
+    "voice:v2": "python scripts/generate-voices.py scripts/dialogue/container-water-v2-hi.json",
+    "voice:v2:eleven": "python scripts/generate-voices.py scripts/dialogue/container-water-v2-hi.json --engine elevenlabs",
+    "voice:hi:eleven": "python scripts/generate-voices.py scripts/dialogue/container-water-hi.json --engine elevenlabs",
     "voice:list": "python scripts/generate-voices.py --list-voices hi-IN"
   },
   "private": true,

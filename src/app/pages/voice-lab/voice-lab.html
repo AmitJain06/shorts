@@ -9,6 +9,8 @@
     </div>
 
     <nav class="header-links">
+      <a routerLink="/agent-studio" class="nav-pill">AI Studio</a>
+      <a routerLink="/story-writer" class="nav-pill">Story Writer</a>
       <a routerLink="/yt-short" class="nav-pill">YT Short</a>
       <a routerLink="/scene" class="nav-pill">Scene Studio</a>
     </nav>
@@ -60,7 +62,94 @@
     <!-- Right: Voice, Emotion, Text & Sliders -->
     <section class="panel-card controls-col">
       <div class="control-block">
-        <h2>1. Pick Voice (Hindi &amp; English)</h2>
+        <div class="block-head">
+          <h2>0. Voice Engine</h2>
+          <div class="sample-btns">
+            <button
+              type="button"
+              class="mini-btn"
+              [class.active]="ttsEngine() === 'elevenlabs'"
+              (click)="ttsEngine.set('elevenlabs')"
+            >
+              ElevenLabs (Real Emotions)
+            </button>
+            <button
+              type="button"
+              class="mini-btn"
+              [class.active]="ttsEngine() === 'edge'"
+              (click)="ttsEngine.set('edge')"
+            >
+              Edge-TTS (Free)
+            </button>
+          </div>
+        </div>
+
+        @if (ttsEngine() === 'elevenlabs') {
+          <div class="eleven-lab-box">
+            <div class="eleven-lab-row">
+              <span class="status-pill" [class.ok]="elevenConfigured()" [class.err]="!elevenConfigured()">
+                {{ elevenConfigured() ? 'Key in .env (' + elevenMaskedKey() + ')' : 'Add ELEVENLABS_API_KEY to .env or paste below' }}
+              </span>
+              <input
+                type="password"
+                class="editor-text-input"
+                style="max-width: 220px"
+                placeholder="Paste ELEVENLABS_API_KEY..."
+                [value]="elevenKeyInput()"
+                (input)="elevenKeyInput.set($any($event.target).value)"
+              />
+              <button type="button" class="mini-btn" (click)="saveElevenKeyToEnv()">
+                Save to .env
+              </button>
+            </div>
+
+            <div class="eleven-lab-row">
+              <select
+                class="editor-select"
+                [value]="elevenModelId()"
+                (change)="elevenModelId.set($any($event.target).value)"
+              >
+                <option value="eleven_v3">Eleven v3 (Best Emotions + [tags])</option>
+                <option value="eleven_multilingual_v2">Multilingual v2 (Smooth Hindi/Hinglish)</option>
+                <option value="eleven_flash_v2_5">Flash v2.5 (Fast / 50% Credits)</option>
+              </select>
+
+              @if (elevenVoices().length > 0) {
+                <select
+                  class="editor-select"
+                  [value]="elevenVoiceId()"
+                  (change)="elevenVoiceId.set($any($event.target).value)"
+                >
+                  @for (ev of elevenVoices(); track ev.voice_id) {
+                    <option [value]="ev.voice_id">{{ ev.name }} ({{ ev.category }})</option>
+                  }
+                </select>
+              }
+
+              <input
+                type="text"
+                class="editor-text-input"
+                style="max-width: 190px"
+                placeholder="ElevenLabs Voice ID"
+                [value]="elevenVoiceId()"
+                (input)="elevenVoiceId.set($any($event.target).value)"
+              />
+
+              <button
+                type="button"
+                class="mini-btn"
+                [disabled]="isLoadingElevenVoices()"
+                (click)="fetchElevenVoices()"
+              >
+                {{ isLoadingElevenVoices() ? 'Loading...' : 'Load My Voices' }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="control-block">
+        <h2>1. Pick Edge-TTS Voice (when Engine = Edge-TTS)</h2>
         <div class="chip-grid voices-grid">
           @for (v of voices; track v.id) {
             <button
@@ -200,9 +289,39 @@
               <option [value]="v.id">{{ v.label }} ({{ v.id }})</option>
             }
           </select>
+          <button
+            type="button"
+            class="mini-btn"
+            (click)="lockAllToMadhur()"
+          >
+            Lock All: Madhur
+          </button>
+          <button
+            type="button"
+            class="mini-btn"
+            (click)="addEditorLine()"
+          >
+            + Add Line
+          </button>
+          <button
+            type="button"
+            class="mini-btn"
+            title="Recalculate start/end seconds from word count so voice is never rushed"
+            (click)="autoSpaceTimings()"
+          >
+            Auto-Space Timings
+          </button>
+          <button
+            type="button"
+            class="mini-btn"
+            (click)="downloadEditorJson()"
+          >
+            Download JSON
+          </button>
         </div>
 
         <div class="editor-actions">
+          <span class="mini-label">{{ script.lines.length }} lines &bull; {{ script.totalDurationSec }}s</span>
           <button
             type="button"
             class="mini-btn"
@@ -230,10 +349,16 @@
       }
 
       <div class="editor-lines">
-        @for (line of script.lines; track line.beatId; let idx = $index) {
+        @for (line of script.lines; track $index; let idx = $index) {
+          @let pacing = linePacingStatus(line);
           <div class="editor-row">
             <div class="editor-meta">
-              <span class="beat-id-tag">{{ line.beatId }}</span>
+              <div class="meta-top">
+                <span class="beat-id-tag">{{ line.beatId }}</span>
+                <span class="pacing-tag" [class]="'pacing-tag level-' + pacing.level">
+                  {{ pacing.label }}
+                </span>
+              </div>
               <div class="time-inputs">
                 <input
                   type="number"
@@ -256,41 +381,96 @@
               </div>
             </div>
 
-            <select
-              class="editor-select"
-              [value]="line.emotion"
-              (change)="updateEditorLine(idx, 'emotion', $any($event.target).value)"
-              aria-label="Line emotion"
-            >
-              @for (em of emotions; track em.id) {
-                <option [value]="em.id">{{ em.label }}</option>
-              }
-            </select>
+            <div class="row-selects">
+              <select
+                class="editor-select"
+                [value]="line.speaker"
+                (change)="updateEditorLine(idx, 'speaker', $any($event.target).value)"
+                aria-label="Line speaker"
+              >
+                <option value="L">L</option>
+                <option value="R">R</option>
+                <option value="narrator">Narr</option>
+              </select>
+              <select
+                class="editor-select"
+                [value]="line.emotion"
+                (change)="updateEditorLine(idx, 'emotion', $any($event.target).value)"
+                aria-label="Line emotion"
+              >
+                @for (em of emotions; track em.id) {
+                  <option [value]="em.id">{{ em.label }}</option>
+                }
+              </select>
+            </div>
 
             <input
               type="text"
               class="editor-text-input"
               [value]="line.text"
               (input)="updateEditorLine(idx, 'text', $any($event.target).value)"
+              placeholder="Type Hinglish or English dialogue..."
               aria-label="Dialogue line text"
             />
 
-            <button
-              type="button"
-              class="mini-btn"
-              title="Preview this line immediately"
-              (click)="previewEditorLine(line)"
-            >
-              &#9654; Test
-            </button>
+            <div class="row-actions">
+              <button
+                type="button"
+                class="mini-btn"
+                title="Preview this line immediately"
+                (click)="previewEditorLine(line)"
+              >
+                &#9654;
+              </button>
+              <button
+                type="button"
+                class="mini-btn"
+                title="Move up"
+                [disabled]="idx === 0"
+                (click)="moveEditorLine(idx, -1)"
+              >
+                &uarr;
+              </button>
+              <button
+                type="button"
+                class="mini-btn"
+                title="Move down"
+                [disabled]="idx === script.lines.length - 1"
+                (click)="moveEditorLine(idx, 1)"
+              >
+                &darr;
+              </button>
+              <button
+                type="button"
+                class="mini-btn"
+                title="Duplicate line"
+                (click)="duplicateEditorLine(idx)"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                class="mini-btn btn-del"
+                title="Delete line"
+                [disabled]="script.lines.length <= 1"
+                (click)="deleteEditorLine(idx)"
+              >
+                &times;
+              </button>
+            </div>
           </div>
         }
       </div>
     } @else {
-      <p class="empty-msg">
-        Start <code>npm run recorder</code> on port 4300 to load and edit
-        <code>scripts/dialogue/container-water-{{ storyLang() }}.json</code> live.
-      </p>
+      <div class="offline-editor-box">
+        <p class="empty-msg">
+          Start <code>npm run recorder</code> on port 4300 to load
+          <code>scripts/dialogue/container-water-{{ storyLang() }}.json</code> live — or start a draft right now:
+        </p>
+        <button type="button" class="mini-btn active" (click)="createBlankDialogue()">
+          + Create Blank Dialogue Draft
+        </button>
+      </div>
     }
   </section>
 

@@ -1,0 +1,430 @@
+<div class="writer-shell">
+  <header class="writer-header">
+    <div class="brand">
+      <div class="brand-badge">&#9998;</div>
+      <div>
+        <h1>Story Writer</h1>
+        <p>Read your written story, update it dialogue by dialogue, check Madhur voice &amp; save</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="seg-toggle">
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="lang() === 'v2-hi'"
+          (click)="loadStory('v2-hi')"
+        >
+          Story V2 (New)
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="lang() === 'hi'"
+          (click)="loadStory('hi')"
+        >
+          Story V1 (Madhur)
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="lang() === 'en'"
+          (click)="loadStory('en')"
+        >
+          English
+        </button>
+      </div>
+
+      <div class="seg-toggle">
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="viewMode() === 'edit'"
+          (click)="viewMode.set('edit')"
+        >
+          Edit Card
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="viewMode() === 'read'"
+          (click)="viewMode.set('read')"
+        >
+          Read Full Story
+        </button>
+      </div>
+
+      <nav class="nav-links">
+        <a routerLink="/agent-studio" class="nav-pill">AI Studio</a>
+        <a routerLink="/voice-lab" class="nav-pill">Voice Lab</a>
+        <a routerLink="/yt-short" class="nav-pill">YT Short</a>
+        <a routerLink="/scene" class="nav-pill">Scene</a>
+      </nav>
+    </div>
+  </header>
+
+  @if (script(); as s) {
+    <div class="story-meta-bar">
+      <div class="meta-left">
+        <strong>{{ s.title }}</strong>
+        <span class="meta-chip">{{ s.lines.length }} dialogues</span>
+        <span class="meta-chip">{{ totalWords() }} words</span>
+        <span class="meta-chip">{{ s.totalDurationSec }}s</span>
+        @if (usingFallbackManifest()) {
+          <span class="meta-chip warn">Read snapshot (start <code>npm run recorder</code> to save)</span>
+        }
+      </div>
+
+      <div class="meta-actions">
+        <div class="seg-toggle">
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="engine() === 'elevenlabs'"
+            (click)="engine.set('elevenlabs')"
+          >
+            ElevenLabs AI
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="engine() === 'edge'"
+            (click)="engine.set('edge')"
+          >
+            Edge-TTS (Free)
+          </button>
+        </div>
+
+        <button type="button" class="btn-soft" (click)="downloadJson()">
+          Download JSON
+        </button>
+        <button
+          type="button"
+          class="btn-primary"
+          [disabled]="isSaving()"
+          (click)="saveStory(true)"
+        >
+          {{ isGeneratingFull() ? 'Rebuilding MP3...' : 'Save & Build Full MP3 (' + (engine() === 'elevenlabs' ? 'ElevenLabs' : 'Edge') + ')' }}
+        </button>
+      </div>
+    </div>
+
+    @if (engine() === 'elevenlabs') {
+      <div class="eleven-bar">
+        <div class="eleven-group">
+          <span class="meta-chip" [class.ok-chip]="elevenConfigured()" [class.warn]="!elevenConfigured()">
+            {{ elevenConfigured() ? 'API Key in .env (' + elevenMaskedKey() + ')' : 'No ELEVENLABS_API_KEY in .env' }}
+          </span>
+          <input
+            type="password"
+            class="eleven-input"
+            placeholder="Paste ELEVENLABS_API_KEY to save in .env"
+            [value]="elevenKeyInput()"
+            (input)="elevenKeyInput.set($any($event.target).value)"
+          />
+          <button type="button" class="btn-soft btn-xs" (click)="saveElevenConfig()">
+            Save to .env
+          </button>
+        </div>
+
+        <div class="eleven-group">
+          <select
+            class="eleven-select"
+            [value]="elevenModelId()"
+            (change)="elevenModelId.set($any($event.target).value)"
+            aria-label="ElevenLabs model"
+          >
+            <option value="eleven_v3">Eleven v3 (Emotions + [tags])</option>
+            <option value="eleven_multilingual_v2">Multilingual v2 (Context Flow)</option>
+            <option value="eleven_flash_v2_5">Flash v2.5 (Fast / 50% Credits)</option>
+          </select>
+
+          @if (elevenVoices().length > 0) {
+            <select
+              class="eleven-select"
+              [value]="elevenVoiceId()"
+              (change)="elevenVoiceId.set($any($event.target).value)"
+              aria-label="ElevenLabs voice"
+            >
+              @for (v of elevenVoices(); track v.voice_id) {
+                <option [value]="v.voice_id">
+                  {{ v.name }} ({{ v.category }})
+                </option>
+              }
+            </select>
+          }
+
+          <input
+            type="text"
+            class="eleven-input voice-id-input"
+            placeholder="Voice ID"
+            [value]="elevenVoiceId()"
+            (input)="elevenVoiceId.set($any($event.target).value)"
+            aria-label="ElevenLabs voice ID"
+          />
+
+          <button
+            type="button"
+            class="btn-soft btn-xs"
+            [disabled]="isLoadingVoices()"
+            (click)="loadElevenVoices()"
+          >
+            {{ isLoadingVoices() ? 'Loading...' : 'Load Voices' }}
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (viewMode() === 'read') {
+      <!-- Full Story Screenplay Reader View -->
+      <main class="reader-card">
+        <div class="reader-list">
+          @for (line of s.lines; track $index; let idx = $index) {
+            <button
+              type="button"
+              class="reader-row"
+              [class.active]="selectedIndex() === idx"
+              (click)="selectLine(idx); viewMode.set('edit')"
+            >
+              <span class="r-num">#{{ idx + 1 }}</span>
+              <span class="r-time">{{ line.startSec.toFixed(1) }}s&ndash;{{ line.endSec.toFixed(1) }}s</span>
+              <span class="r-emotion">{{ line.emotion }}</span>
+              <span class="r-text">{{ line.text || '(empty dialogue)' }}</span>
+              <span class="r-edit">Edit &rarr;</span>
+            </button>
+          }
+        </div>
+      </main>
+    } @else {
+      <!-- Two-Pane Dialogue-by-Dialogue Writer -->
+      <main class="writer-workspace">
+        <!-- Left Rail: All Story Dialogues -->
+        <aside class="story-rail">
+          <div class="rail-head">
+            <span>Story Dialogues ({{ s.lines.length }})</span>
+            <button type="button" class="btn-add" (click)="addDialogueAfter()">
+              + Add
+            </button>
+          </div>
+
+          <div class="rail-list">
+            @for (line of s.lines; track $index; let idx = $index) {
+              @let pace = pacingInfo(line);
+              <button
+                type="button"
+                class="rail-item"
+                [class.active]="selectedIndex() === idx"
+                (click)="selectLine(idx)"
+              >
+                <div class="rail-item-top">
+                  <strong>#{{ idx + 1 }} &middot; {{ line.beatId }}</strong>
+                  <span class="pace-dot" [class]="'pace-dot ' + pace.level"></span>
+                </div>
+                <div class="rail-item-sub">
+                  <span>{{ line.startSec.toFixed(1) }}&ndash;{{ line.endSec.toFixed(1) }}s</span>
+                  <span>&bull;</span>
+                  <span>{{ line.emotion }}</span>
+                </div>
+                <p class="rail-item-text">{{ line.text || '(empty line)' }}</p>
+              </button>
+            }
+          </div>
+        </aside>
+
+        <!-- Right Pane: Focused Single Dialogue Editor -->
+        @if (activeLine(); as line) {
+          <section class="editor-card">
+            <div class="card-top">
+              <div>
+                <span class="step-label">
+                  Dialogue {{ selectedIndex() + 1 }} of {{ s.lines.length }}
+                </span>
+                <h2>{{ line.beatId }}</h2>
+              </div>
+
+              <div class="nav-arrows">
+                <button
+                  type="button"
+                  class="btn-soft"
+                  [disabled]="selectedIndex() === 0"
+                  (click)="stepLine(-1)"
+                >
+                  &larr; Prev
+                </button>
+                <button
+                  type="button"
+                  class="btn-soft"
+                  [disabled]="selectedIndex() === s.lines.length - 1"
+                  (click)="stepLine(1)"
+                >
+                  Next &rarr;
+                </button>
+              </div>
+            </div>
+
+            <div class="actor-preview-strip">
+              <div class="mini-char">
+                <app-doodle-character
+                  [expression]="activeEmotion().expression"
+                  [headEffect]="activeEmotion().headEffect"
+                  [animation]="isSpeaking() ? 'jump' : activeEmotion().animation"
+                  [emblem]="lang() !== 'en' ? 'star' : 'heart'"
+                  [colorBase]="lang() !== 'en' ? '#f8fafc' : '#fdfbf7'"
+                  [colorShade]="lang() !== 'en' ? '#bae6fd' : '#f3c9a6'"
+                  [colorEmblem]="lang() !== 'en' ? '#0284c7' : '#e06558'"
+                />
+              </div>
+
+              <div class="actor-controls">
+                <label class="field-group">
+                  <span>Emotion</span>
+                  <div class="emotion-pills">
+                    @for (em of emotions; track em.id) {
+                      <button
+                        type="button"
+                        class="pill-btn"
+                        [class.active]="line.emotion === em.id"
+                        (click)="updateActiveField('emotion', em.id)"
+                      >
+                        {{ em.label }}
+                      </button>
+                    }
+                  </div>
+                </label>
+
+                <div class="timing-row">
+                  <label class="mini-field">
+                    <span>Start (s)</span>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      [value]="line.startSec"
+                      (change)="updateActiveField('startSec', +$any($event.target).value)"
+                    />
+                  </label>
+                  <label class="mini-field">
+                    <span>End (s)</span>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      [value]="line.endSec"
+                      (change)="updateActiveField('endSec', +$any($event.target).value)"
+                    />
+                  </label>
+                  <label class="mini-field">
+                    <span>Speaker</span>
+                    <select
+                      [value]="line.speaker"
+                      (change)="updateActiveField('speaker', $any($event.target).value)"
+                    >
+                      <option value="L">L</option>
+                      <option value="R">R</option>
+                      <option value="narrator">Narrator</option>
+                    </select>
+                  </label>
+                  <button type="button" class="btn-soft" (click)="autoFitActiveSlot()">
+                    Auto-Fit Time
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="textarea-block">
+              <div class="ta-head">
+                <label for="dialogue-textarea">Dialogue Text ({{ lang() !== 'en' ? 'Hinglish' : 'English' }})</label>
+                @let activePace = pacingInfo(line);
+                <span class="pace-badge" [class]="'pace-badge ' + activePace.level">
+                  {{ activePace.label }}
+                </span>
+              </div>
+
+              @if (engine() === 'elevenlabs' && elevenModelId() === 'eleven_v3') {
+                <div class="v3-tags-row">
+                  <span class="v3-hint">Eleven v3 emotion tags:</span>
+                  @for (tag of v3Tags; track tag) {
+                    <button
+                      type="button"
+                      class="tag-chip"
+                      (click)="insertAudioTag(tag)"
+                    >
+                      + {{ tag }}
+                    </button>
+                  }
+                </div>
+              }
+
+              <textarea
+                id="dialogue-textarea"
+                rows="4"
+                [value]="line.text"
+                (input)="updateActiveField('text', $any($event.target).value)"
+                placeholder="Write this dialogue line..."
+              ></textarea>
+            </div>
+
+            <div class="card-actions">
+              <button
+                type="button"
+                class="btn-check"
+                [disabled]="isCheckingVoice()"
+                (click)="checkActiveWithMadhur()"
+              >
+                {{ isCheckingVoice() ? 'Generating...' : (engine() === 'elevenlabs' ? '▶ Check with ElevenLabs' : '▶ Check with Madhur') }}
+              </button>
+
+              <button
+                type="button"
+                class="btn-save"
+                [disabled]="isSaving()"
+                (click)="saveStory(false)"
+              >
+                {{ dirty() ? 'Save Dialogue *' : 'Saved ✓' }}
+              </button>
+
+              <button
+                type="button"
+                class="btn-soft"
+                (click)="addDialogueAfter()"
+              >
+                + Add After
+              </button>
+
+              <button
+                type="button"
+                class="btn-danger"
+                [disabled]="s.lines.length <= 1"
+                (click)="deleteActiveDialogue()"
+              >
+                Delete
+              </button>
+            </div>
+
+            @if (previewUrl(); as url) {
+              <audio
+                #lineAudioEl
+                [src]="url"
+                controls
+                class="preview-audio"
+                (play)="isSpeaking.set(true)"
+                (pause)="isSpeaking.set(false)"
+                (ended)="isSpeaking.set(false)"
+              ></audio>
+            }
+
+            @if (statusMsg()) {
+              <div class="banner ok">{{ statusMsg() }}</div>
+            }
+            @if (errorMsg()) {
+              <div class="banner err">{{ errorMsg() }}</div>
+            }
+          </section>
+        }
+      </main>
+    }
+  } @else {
+    <div class="loading-box">Loading story script...</div>
+  }
+</div>

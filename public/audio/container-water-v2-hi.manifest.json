@@ -1,0 +1,207 @@
+{
+  "id": "container-water-v2-hi",
+  "language": "hi",
+  "engine": "edge",
+  "totalDurationSec": 115.0,
+  "audioFile": "public/audio/container-water-v2-hi.mp3",
+  "lines": [
+    {
+      "beatId": "b1-enter",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "excited",
+      "startSec": 0.1,
+      "endSec": 5.5,
+      "durationSec": 5.325,
+      "tempoApplied": 1.164,
+      "text": "Can you solve LeetCode 11? Agar nahi, toh Google interview ke liye ready nahi ho!"
+    },
+    {
+      "beatId": "b1-setup",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "confident",
+      "startSec": 5.8,
+      "endSec": 14.7,
+      "durationSec": 7.92,
+      "tempoApplied": 1.0,
+      "text": "Humein ek array diya gaya hai heights ka, aur humein most water hold karne wala container dhoondna hai."
+    },
+    {
+      "beatId": "b2-rule",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "curious",
+      "startSec": 15.3,
+      "endSec": 21.0,
+      "durationSec": 5.16,
+      "tempoApplied": 1.0,
+      "text": "Rule simple hai: Area depend karta hai width aur height par."
+    },
+    {
+      "beatId": "b2-overflow",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "happy",
+      "startSec": 21.3,
+      "endSec": 27.5,
+      "durationSec": 5.88,
+      "tempoApplied": 1.0,
+      "text": "Lekin height decide hogi minimum wall se, kyunki water overflow ho jayega!"
+    },
+    {
+      "beatId": "b2-formula",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "confident",
+      "startSec": 27.8,
+      "endSec": 34.7,
+      "durationSec": 5.568,
+      "tempoApplied": 1.0,
+      "text": "Toh formula hua: minimum of height L and R, multiplied by width."
+    },
+    {
+      "beatId": "b3-brute",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "panicked",
+      "startSec": 35.3,
+      "endSec": 41.0,
+      "durationSec": 5.448,
+      "tempoApplied": 1.0,
+      "text": "Ab brute force try karte hain. Saare possible pairs check karo!"
+    },
+    {
+      "beatId": "b3-tle",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "crying",
+      "startSec": 41.3,
+      "endSec": 48.5,
+      "durationSec": 7.129,
+      "tempoApplied": 1.331,
+      "text": "Lekin iska time complexity hai O(n squared). Agar array bada hua, toh seedha TLE!"
+    },
+    {
+      "beatId": "b3-fail",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "crying",
+      "startSec": 48.8,
+      "endSec": 52.0,
+      "durationSec": 3.255,
+      "tempoApplied": 1.45,
+      "text": "Oh no! Yeh approach fail ho gayi."
+    },
+    {
+      "beatId": "b4-aha",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "excited",
+      "startSec": 52.3,
+      "endSec": 58.0,
+      "durationSec": 5.664,
+      "tempoApplied": 1.0,
+      "text": "Wait! Ek optimal trick hai. Two Pointers approach!"
+    },
+    {
+      "beatId": "b4-pointers",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "curious",
+      "startSec": 58.3,
+      "endSec": 65.0,
+      "durationSec": 6.626,
+      "tempoApplied": 1.109,
+      "text": "Ek pointer left end par, aur ek right end par. Ab socho, kise move karein?"
+    },
+    {
+      "beatId": "b4-proof",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "confident",
+      "startSec": 65.3,
+      "endSec": 73.0,
+      "durationSec": 7.625,
+      "tempoApplied": 1.099,
+      "text": "Agar hum taller wall move karenge, toh width toh kam hogi hi, lekin height ab bhi shorter wall se limited rahegi."
+    },
+    {
+      "beatId": "b4-insight",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "excited",
+      "startSec": 73.3,
+      "endSec": 78.0,
+      "durationSec": 4.622,
+      "tempoApplied": 1.018,
+      "text": "Isliye, hamesha shorter wall ko move karo to find a better height!"
+    },
+    {
+      "beatId": "b5-dryrun-1",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "happy",
+      "startSec": 78.3,
+      "endSec": 87.0,
+      "durationSec": 8.626,
+      "tempoApplied": 1.186,
+      "text": "Chalo dry run karte hain. L is at 0, R is at end. Area calculate karo aur record update karo."
+    },
+    {
+      "beatId": "b5-dryrun-2",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "excited",
+      "startSec": 87.3,
+      "endSec": 95.0,
+      "durationSec": 7.623,
+      "tempoApplied": 1.036,
+      "text": "Ab shorter wall move karo. Naya area check karo. Kya yeh previous record se bada hai?"
+    },
+    {
+      "beatId": "b5-dryrun-3",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "confident",
+      "startSec": 95.3,
+      "endSec": 101.0,
+      "durationSec": 5.088,
+      "tempoApplied": 1.0,
+      "text": "Bas aise hi karte raho jab tak dono pointers meet na kar jayein."
+    },
+    {
+      "beatId": "b5-result",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "excited",
+      "startSec": 101.3,
+      "endSec": 103.5,
+      "durationSec": 2.809,
+      "tempoApplied": 1.45,
+      "text": "And boom! Humein maximum area mil gaya."
+    },
+    {
+      "beatId": "b6-complexity",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "confident",
+      "startSec": 103.8,
+      "endSec": 110.0,
+      "durationSec": 6.127,
+      "tempoApplied": 1.29,
+      "text": "Iska time complexity hai O(n) aur space complexity hai O(1). Super efficient!"
+    },
+    {
+      "beatId": "b6-outro",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "excited",
+      "startSec": 110.3,
+      "endSec": 115.0,
+      "durationSec": 4.626,
+      "tempoApplied": 1.288,
+      "text": "Agar video helpful tha, toh like karo aur subscribe karo for more DSA tricks!"
+    }
+  ]
+}

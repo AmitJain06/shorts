@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { evaluateContainerShortAtTimeMs } from '../../models/container-water-story';
+import { evaluateContainerShortV2AtTimeMs } from '../../models/container-water-v2-story';
 import { YtShort } from './yt-short';
 
 describe('YtShort (LeetCode #11 Container With Most Water)', () => {
@@ -90,5 +91,35 @@ describe('YtShort (LeetCode #11 Container With Most Water)', () => {
     expect(dockText).toContain('45');
     expect(dockText).toContain('60');
     expect(dockText).toContain('Full (115s)');
+  });
+
+  it('should evaluate Story V2 blueprint acts, props, and head effects without altering V1', () => {
+    const hook = evaluateContainerShortV2AtTimeMs(2000);
+    expect(hook.act.index).toBe(0);
+    expect(hook.narratorFrame.state.headEffect).toBe('question');
+
+    const formula = evaluateContainerShortV2AtTimeMs(29000);
+    expect(formula.act.index).toBe(1);
+    expect(formula.narratorFrame.state.propL).toBe('level-gauge');
+    expect(formula.narratorFrame.state.propR).toBe('ruler-tape');
+
+    const brute = evaluateContainerShortV2AtTimeMs(38000);
+    expect(brute.act.index).toBe(2);
+    expect(brute.narratorFrame.state.propR).toBe('stopwatch');
+    expect(brute.narratorFrame.state.headEffect).toBe('sweat');
+
+    const aha = evaluateContainerShortV2AtTimeMs(55000);
+    expect(aha.act.index).toBe(3);
+    expect(aha.narratorFrame.state.propR).toBe('magnifying-glass');
+    expect(aha.narratorFrame.state.headEffect).toBe('lightbulb');
+
+    const dryRun = evaluateContainerShortV2AtTimeMs(90000);
+    expect(dryRun.act.index).toBe(4);
+    expect(dryRun.scoreboard?.maxArea).toBe(49);
+
+    const outro = evaluateContainerShortV2AtTimeMs(112000);
+    expect(outro.act.index).toBe(5);
+    expect(outro.upperView).toBe('code');
+    expect(outro.narratorFrame.state.propL).toBe('trophy');
   });
 });

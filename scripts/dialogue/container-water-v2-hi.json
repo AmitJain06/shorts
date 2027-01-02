@@ -1,0 +1,165 @@
+{
+  "id": "container-water-v2-hi",
+  "title": "LeetCode 11: Container With Most Water (Story V2 — Natural Hinglish)",
+  "language": "hi",
+  "totalDurationSec": 115,
+  "output": "public/audio/container-water-v2-hi.mp3",
+  "voices": {
+    "edge": {
+      "L": "hi-IN-MadhurNeural",
+      "R": "hi-IN-MadhurNeural",
+      "narrator": "hi-IN-MadhurNeural"
+    },
+    "gemini": {
+      "L": "Puck",
+      "R": "Kore",
+      "narrator": "Puck"
+    }
+  },
+  "lines": [
+    {
+      "beatId": "b1-enter",
+      "startSec": 0.1,
+      "endSec": 5.5,
+      "speaker": "L",
+      "emotion": "excited",
+      "text": "Can you solve LeetCode 11? Agar nahi, toh Google interview ke liye ready nahi ho!"
+    },
+    {
+      "beatId": "b1-setup",
+      "startSec": 5.8,
+      "endSec": 14.7,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Humein ek array diya gaya hai heights ka, aur humein most water hold karne wala container dhoondna hai."
+    },
+    {
+      "beatId": "b2-rule",
+      "startSec": 15.3,
+      "endSec": 21.0,
+      "speaker": "L",
+      "emotion": "curious",
+      "text": "Rule simple hai: Area depend karta hai width aur height par."
+    },
+    {
+      "beatId": "b2-overflow",
+      "startSec": 21.3,
+      "endSec": 27.5,
+      "speaker": "L",
+      "emotion": "happy",
+      "text": "Lekin height decide hogi minimum wall se, kyunki water overflow ho jayega!"
+    },
+    {
+      "beatId": "b2-formula",
+      "startSec": 27.8,
+      "endSec": 34.7,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Toh formula hua: minimum of height L and R, multiplied by width."
+    },
+    {
+      "beatId": "b3-brute",
+      "startSec": 35.3,
+      "endSec": 41.0,
+      "speaker": "L",
+      "emotion": "panicked",
+      "text": "Ab brute force try karte hain. Saare possible pairs check karo!"
+    },
+    {
+      "beatId": "b3-tle",
+      "startSec": 41.3,
+      "endSec": 48.5,
+      "speaker": "L",
+      "emotion": "crying",
+      "text": "Lekin iska time complexity hai O(n squared). Agar array bada hua, toh seedha TLE!"
+    },
+    {
+      "beatId": "b3-fail",
+      "startSec": 48.8,
+      "endSec": 52.0,
+      "speaker": "L",
+      "emotion": "crying",
+      "text": "Oh no! Yeh approach fail ho gayi."
+    },
+    {
+      "beatId": "b4-aha",
+      "startSec": 52.3,
+      "endSec": 58.0,
+      "speaker": "L",
+      "emotion": "excited",
+      "text": "Wait! Ek optimal trick hai. Two Pointers approach!"
+    },
+    {
+      "beatId": "b4-pointers",
+      "startSec": 58.3,
+      "endSec": 65.0,
+      "speaker": "L",
+      "emotion": "curious",
+      "text": "Ek pointer left end par, aur ek right end par. Ab socho, kise move karein?"
+    },
+    {
+      "beatId": "b4-proof",
+      "startSec": 65.3,
+      "endSec": 73.0,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Agar hum taller wall move karenge, toh width toh kam hogi hi, lekin height ab bhi shorter wall se limited rahegi."
+    },
+    {
+      "beatId": "b4-insight",
+      "startSec": 73.3,
+      "endSec": 78.0,
+      "speaker": "L",
+      "emotion": "excited",
+      "text": "Isliye, hamesha shorter wall ko move karo to find a better height!"
+    },
+    {
+      "beatId": "b5-dryrun-1",
+      "startSec": 78.3,
+      "endSec": 87.0,
+      "speaker": "L",
+      "emotion": "happy",
+      "text": "Chalo dry run karte hain. L is at 0, R is at end. Area calculate karo aur record update karo."
+    },
+    {
+      "beatId": "b5-dryrun-2",
+      "startSec": 87.3,
+      "endSec": 95.0,
+      "speaker": "L",
+      "emotion": "excited",
+      "text": "Ab shorter wall move karo. Naya area check karo. Kya yeh previous record se bada hai?"
+    },
+    {
+      "beatId": "b5-dryrun-3",
+      "startSec": 95.3,
+      "endSec": 101.0,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Bas aise hi karte raho jab tak dono pointers meet na kar jayein."
+    },
+    {
+      "beatId": "b5-result",
+      "startSec": 101.3,
+      "endSec": 103.5,
+      "speaker": "L",
+      "emotion": "excited",
+      "text": "And boom! Humein maximum area mil gaya."
+    },
+    {
+      "beatId": "b6-complexity",
+      "startSec": 103.8,
+      "endSec": 110.0,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Iska time complexity hai O(n) aur space complexity hai O(1). Super efficient!"
+    },
+    {
+      "beatId": "b6-outro",
+      "startSec": 110.3,
+      "endSec": 115.0,
+      "speaker": "L",
+      "emotion": "excited",
+      "text": "Agar video helpful tha, toh like karo aur subscribe karo for more DSA tricks!"
+    }
+  ]
+}
