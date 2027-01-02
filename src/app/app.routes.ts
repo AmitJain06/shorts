@@ -12,6 +12,11 @@ export const routes: Routes = [
       import('./pages/yt-short/yt-short').then((m) => m.YtShort),
   },
   {
+    path: 'voice-lab',
+    loadComponent: () =>
+      import('./pages/voice-lab/voice-lab').then((m) => m.VoiceLabComponent),
+  },
+  {
     path: '',
     pathMatch: 'full',
     redirectTo: 'yt-short',

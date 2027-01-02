@@ -15,6 +15,7 @@
     </div>
 
     <div class="controls">
+      <a routerLink="/voice-lab" class="ctrl-btn nav-link">Voice Lab</a>
       <a routerLink="/scene" class="ctrl-btn nav-link">Scene Studio</a>
 
       <button type="button" class="ctrl-btn primary-ctrl" (click)="togglePlay()">
@@ -39,10 +40,20 @@
         type="button"
         class="ctrl-btn"
         [class.active]="voiceEnabled()"
+        title="Cycle voice mode: Off → EN (generated MP3) → HI (generated MP3) → Browser TTS"
         (click)="toggleVoice()"
       >
-        {{ voiceEnabled() ? 'Voice: On' : 'Voice: Off' }}
+        {{ voiceButtonLabel() }}
       </button>
+
+      @if (voiceAudioUrl(); as audioUrl) {
+        <audio
+          #voiceAudioEl
+          [src]="audioUrl"
+          preload="auto"
+          hidden
+        ></audio>
+      }
 
       <button
         type="button"

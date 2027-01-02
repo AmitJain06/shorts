@@ -1,0 +1,229 @@
+{
+  "id": "container-water-hi",
+  "language": "hi",
+  "engine": "edge",
+  "totalDurationSec": 115.0,
+  "audioFile": "public/audio/container-water-hi.mp3",
+  "lines": [
+    {
+      "beatId": "b1-enter",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "excited",
+      "startSec": 0.1,
+      "endSec": 5.3,
+      "durationSec": 5.127,
+      "tempoApplied": 1.209,
+      "text": "Can you solve LeetCode 11? Agar nahi, toh Google interview ke liye ready nahi ho!"
+    },
+    {
+      "beatId": "b2-question",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "curious",
+      "startSec": 5.6,
+      "endSec": 10.8,
+      "durationSec": 5.13,
+      "tempoApplied": 1.359,
+      "text": "Yahan 9 vertical walls hain. Kaunsi 2 walls maximum water trap karengi?"
+    },
+    {
+      "beatId": "b3-compare-guess",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "curious",
+      "startSec": 11.1,
+      "endSec": 15.8,
+      "durationSec": 5.175,
+      "tempoApplied": 1.45,
+      "text": "Tallest walls? Widest walls? Most log yahin galat guess karte hain."
+    },
+    {
+      "beatId": "b4-spill-rule",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "surprised",
+      "startSec": 16.2,
+      "endSec": 21.8,
+      "durationSec": 5.526,
+      "tempoApplied": 1.217,
+      "text": "Rule one: container slant nahi kar sakte! Shorter wall se water spill ho jaega!"
+    },
+    {
+      "beatId": "b5-level-formula",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "confident",
+      "startSec": 22.1,
+      "endSec": 27.3,
+      "durationSec": 5.133,
+      "tempoApplied": 1.448,
+      "text": "Water level hamesha shorter wall par limit hota hai. Wahi bottleneck hai."
+    },
+    {
+      "beatId": "b6-width-times-height",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "happy",
+      "startSec": 27.6,
+      "endSec": 31.8,
+      "durationSec": 4.125,
+      "tempoApplied": 1.165,
+      "text": "Simple formula: width multiply minimum height equals area!"
+    },
+    {
+      "beatId": "b7-brute-scan",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "panicked",
+      "startSec": 32.2,
+      "endSec": 38.8,
+      "durationSec": 4.944,
+      "tempoApplied": 1.0,
+      "text": "Brute force nested loop se 9 walls ke 36 pairs check karega."
+    },
+    {
+      "beatId": "b8-brute-tle",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "crying",
+      "startSec": 39.1,
+      "endSec": 45.8,
+      "durationSec": 6.628,
+      "tempoApplied": 1.258,
+      "text": "One lakh walls par? Five billion pairs! Seedha Time Limit Exceeded!"
+    },
+    {
+      "beatId": "b9-aha-widest",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "excited",
+      "startSec": 46.2,
+      "endSec": 52.8,
+      "durationSec": 6.528,
+      "tempoApplied": 1.137,
+      "text": "Aha! Two pointers lagao! L zero par, R eight par. Area eight."
+    },
+    {
+      "beatId": "b10-proof-question",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "curious",
+      "startSec": 53.1,
+      "endSec": 60.2,
+      "durationSec": 7.027,
+      "tempoApplied": 1.21,
+      "text": "Width toh kam hogi, toh jeetne ke liye taller wall chahiye. Dekho L equals zero, height one."
+    },
+    {
+      "beatId": "b11-proof-elimination",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "confident",
+      "startSec": 60.5,
+      "endSec": 67.8,
+      "durationSec": 7.221,
+      "tempoApplied": 1.064,
+      "text": "Agar L ko height one par rakha, toh water one se upar nahi jaega. Drop shorter wall!"
+    },
+    {
+      "beatId": "b12-step-0-8",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "happy",
+      "startSec": 68.1,
+      "endSec": 72.3,
+      "durationSec": 4.125,
+      "tempoApplied": 1.165,
+      "text": "One less than seven hai, toh L move hua index one par!"
+    },
+    {
+      "beatId": "b13-step-1-8-record",
+      "speaker": "R",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "excited",
+      "startSec": 72.6,
+      "endSec": 79.2,
+      "durationSec": 6.527,
+      "tempoApplied": 1.263,
+      "text": "Whoa! L eight aur R seven! Seven into seven equals forty-nine! New max record!"
+    },
+    {
+      "beatId": "b14-step-1-7",
+      "speaker": "R",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "surprised",
+      "startSec": 79.6,
+      "endSec": 84.3,
+      "durationSec": 4.626,
+      "tempoApplied": 1.439,
+      "text": "Seven shorter hai, toh R move hua index seven par. Area sirf eighteen."
+    },
+    {
+      "beatId": "b15-step-1-6-tie",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "confident",
+      "startSec": 84.6,
+      "endSec": 89.8,
+      "durationSec": 5.129,
+      "tempoApplied": 1.378,
+      "text": "Eight versus eight tie! Area forty. Koi bhi pointer move karo."
+    },
+    {
+      "beatId": "b16-fast-sweep-1",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "happy",
+      "startSec": 90.1,
+      "endSec": 93.8,
+      "durationSec": 3.622,
+      "tempoApplied": 1.041,
+      "text": "Index two par twenty-four, aur three par six."
+    },
+    {
+      "beatId": "b17-fast-sweep-meet",
+      "speaker": "R",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "excited",
+      "startSec": 94.1,
+      "endSec": 97.8,
+      "durationSec": 4.1,
+      "tempoApplied": 1.45,
+      "text": "Four par ten, five par four, aur six par done! Max forty-nine!"
+    },
+    {
+      "beatId": "b18-code-init",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "confident",
+      "startSec": 98.2,
+      "endSec": 103.3,
+      "durationSec": 5.026,
+      "tempoApplied": 1.253,
+      "text": "Sirf ten lines code: L zero, R last index, while L less than R."
+    },
+    {
+      "beatId": "b19-code-area-branch",
+      "speaker": "L",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "confident",
+      "startSec": 103.6,
+      "endSec": 109.3,
+      "durationSec": 5.52,
+      "tempoApplied": 1.0,
+      "text": "Best area update karo, aur shorter wall pointer andar move karo."
+    },
+    {
+      "beatId": "b20-outro-complexity",
+      "speaker": "R",
+      "voice": "hi-IN-MadhurNeural",
+      "emotion": "excited",
+      "startSec": 109.6,
+      "endSec": 114.8,
+      "durationSec": 5.125,
+      "tempoApplied": 1.2,
+      "text": "Time O of N, space O of 1! Subscribe for more Doodle DSA!"
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "id": "container-water-hi",
+  "title": "LeetCode 11: Container With Most Water (Natural Hinglish)",
+  "language": "hi",
+  "totalDurationSec": 115,
+  "output": "public/audio/container-water-hi.mp3",
+  "voices": {
+    "edge": {
+      "L": "hi-IN-MadhurNeural",
+      "R": "hi-IN-MadhurNeural",
+      "narrator": "hi-IN-MadhurNeural"
+    },
+    "gemini": {
+      "L": "Puck",
+      "R": "Kore",
+      "narrator": "Puck"
+    }
+  },
+  "lines": [
+    {
+      "beatId": "b1-enter",
+      "startSec": 0.1,
+      "endSec": 5.3,
+      "speaker": "L",
+      "emotion": "excited",
+      "text": "Can you solve LeetCode 11? Agar nahi, toh Google interview ke liye ready nahi ho!"
+    },
+    {
+      "beatId": "b2-question",
+      "startSec": 5.6,
+      "endSec": 10.8,
+      "speaker": "L",
+      "emotion": "curious",
+      "text": "Yahan 9 vertical walls hain. Kaunsi 2 walls maximum water trap karengi?"
+    },
+    {
+      "beatId": "b3-compare-guess",
+      "startSec": 11.1,
+      "endSec": 15.8,
+      "speaker": "L",
+      "emotion": "curious",
+      "text": "Tallest walls? Widest walls? Most log yahin galat guess karte hain."
+    },
+    {
+      "beatId": "b4-spill-rule",
+      "startSec": 16.2,
+      "endSec": 21.8,
+      "speaker": "L",
+      "emotion": "surprised",
+      "text": "Rule one: container slant nahi kar sakte! Shorter wall se water spill ho jaega!"
+    },
+    {
+      "beatId": "b5-level-formula",
+      "startSec": 22.1,
+      "endSec": 27.3,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Water level hamesha shorter wall par limit hota hai. Wahi bottleneck hai."
+    },
+    {
+      "beatId": "b6-width-times-height",
+      "startSec": 27.6,
+      "endSec": 31.8,
+      "speaker": "L",
+      "emotion": "happy",
+      "text": "Simple formula: width multiply minimum height equals area!"
+    },
+    {
+      "beatId": "b7-brute-scan",
+      "startSec": 32.2,
+      "endSec": 38.8,
+      "speaker": "L",
+      "emotion": "panicked",
+      "text": "Brute force nested loop se 9 walls ke 36 pairs check karega."
+    },
+    {
+      "beatId": "b8-brute-tle",
+      "startSec": 39.1,
+      "endSec": 45.8,
+      "speaker": "L",
+      "emotion": "crying",
+      "text": "One lakh walls par? Five billion pairs! Seedha Time Limit Exceeded!"
+    },
+    {
+      "beatId": "b9-aha-widest",
+      "startSec": 46.2,
+      "endSec": 52.8,
+      "speaker": "L",
+      "emotion": "excited",
+      "text": "Aha! Two pointers lagao! L zero par, R eight par. Area eight."
+    },
+    {
+      "beatId": "b10-proof-question",
+      "startSec": 53.1,
+      "endSec": 60.2,
+      "speaker": "L",
+      "emotion": "curious",
+      "text": "Width toh kam hogi, toh jeetne ke liye taller wall chahiye. Dekho L equals zero, height one."
+    },
+    {
+      "beatId": "b11-proof-elimination",
+      "startSec": 60.5,
+      "endSec": 67.8,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Agar L ko height one par rakha, toh water one se upar nahi jaega. Drop shorter wall!"
+    },
+    {
+      "beatId": "b12-step-0-8",
+      "startSec": 68.1,
+      "endSec": 72.3,
+      "speaker": "L",
+      "emotion": "happy",
+      "text": "One less than seven hai, toh L move hua index one par!"
+    },
+    {
+      "beatId": "b13-step-1-8-record",
+      "startSec": 72.6,
+      "endSec": 79.2,
+      "speaker": "R",
+      "emotion": "excited",
+      "text": "Whoa! L eight aur R seven! Seven into seven equals forty-nine! New max record!"
+    },
+    {
+      "beatId": "b14-step-1-7",
+      "startSec": 79.6,
+      "endSec": 84.3,
+      "speaker": "R",
+      "emotion": "surprised",
+      "text": "Seven shorter hai, toh R move hua index seven par. Area sirf eighteen."
+    },
+    {
+      "beatId": "b15-step-1-6-tie",
+      "startSec": 84.6,
+      "endSec": 89.8,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Eight versus eight tie! Area forty. Koi bhi pointer move karo."
+    },
+    {
+      "beatId": "b16-fast-sweep-1",
+      "startSec": 90.1,
+      "endSec": 93.8,
+      "speaker": "L",
+      "emotion": "happy",
+      "text": "Index two par twenty-four, aur three par six."
+    },
+    {
+      "beatId": "b17-fast-sweep-meet",
+      "startSec": 94.1,
+      "endSec": 97.8,
+      "speaker": "R",
+      "emotion": "excited",
+      "text": "Four par ten, five par four, aur six par done! Max forty-nine!"
+    },
+    {
+      "beatId": "b18-code-init",
+      "startSec": 98.2,
+      "endSec": 103.3,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Sirf ten lines code: L zero, R last index, while L less than R."
+    },
+    {
+      "beatId": "b19-code-area-branch",
+      "startSec": 103.6,
+      "endSec": 109.3,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Best area update karo, aur shorter wall pointer andar move karo."
+    },
+    {
+      "beatId": "b20-outro-complexity",
+      "startSec": 109.6,
+      "endSec": 114.8,
+      "speaker": "R",
+      "emotion": "excited",
+      "text": "Time O of N, space O of 1! Subscribe for more Doodle DSA!"
+    }
+  ]
+}

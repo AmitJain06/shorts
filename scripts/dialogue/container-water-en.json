@@ -1,0 +1,181 @@
+{
+  "id": "container-water-en",
+  "title": "LeetCode 11: Container With Most Water (English)",
+  "language": "en",
+  "totalDurationSec": 115,
+  "output": "public/audio/container-water-en.mp3",
+  "voices": {
+    "edge": {
+      "L": "en-IN-PrabhatNeural",
+      "R": "en-IN-NeerjaNeural",
+      "narrator": "en-IN-PrabhatNeural"
+    },
+    "gemini": {
+      "L": "Puck",
+      "R": "Kore",
+      "narrator": "Puck"
+    }
+  },
+  "lines": [
+    {
+      "beatId": "b1-enter",
+      "startSec": 0.1,
+      "endSec": 5.3,
+      "speaker": "L",
+      "emotion": "excited",
+      "text": "Can you solve LeetCode 11? If not, you're not ready for Google interviews!"
+    },
+    {
+      "beatId": "b2-question",
+      "startSec": 5.6,
+      "endSec": 10.8,
+      "speaker": "L",
+      "emotion": "curious",
+      "text": "Given 9 vertical walls, pick 2 walls that trap the most water."
+    },
+    {
+      "beatId": "b3-compare-guess",
+      "startSec": 11.1,
+      "endSec": 15.8,
+      "speaker": "L",
+      "emotion": "curious",
+      "text": "Tallest walls? Widest walls? Most candidates guess wrong here."
+    },
+    {
+      "beatId": "b4-spill-rule",
+      "startSec": 16.2,
+      "endSec": 21.8,
+      "speaker": "L",
+      "emotion": "surprised",
+      "text": "Rule one: no slanting! Water spills right over the shorter wall!"
+    },
+    {
+      "beatId": "b5-level-formula",
+      "startSec": 22.1,
+      "endSec": 27.3,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "The shorter wall always sets the water height. It's the bottleneck."
+    },
+    {
+      "beatId": "b6-width-times-height",
+      "startSec": 27.6,
+      "endSec": 31.8,
+      "speaker": "L",
+      "emotion": "happy",
+      "text": "Simple formula: width times min height gives area!"
+    },
+    {
+      "beatId": "b7-brute-scan",
+      "startSec": 32.2,
+      "endSec": 38.8,
+      "speaker": "L",
+      "emotion": "panicked",
+      "text": "Brute force checks every pair with nested loops. For 9 walls, 36 pairs."
+    },
+    {
+      "beatId": "b8-brute-tle",
+      "startSec": 39.1,
+      "endSec": 45.8,
+      "speaker": "L",
+      "emotion": "crying",
+      "text": "At 100k walls, that's 5 billion pairs! Instant Time Limit Exceeded!"
+    },
+    {
+      "beatId": "b9-aha-widest",
+      "startSec": 46.2,
+      "endSec": 52.8,
+      "speaker": "L",
+      "emotion": "excited",
+      "text": "Aha! Start widest! L at 0, R at 8. Width 8 times 1 equals 8."
+    },
+    {
+      "beatId": "b10-proof-question",
+      "startSec": 53.1,
+      "endSec": 60.2,
+      "speaker": "L",
+      "emotion": "curious",
+      "text": "As width shrinks, only a taller wall can beat 8. Look at L equals 0, height 1."
+    },
+    {
+      "beatId": "b11-proof-elimination",
+      "startSec": 60.5,
+      "endSec": 67.8,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Keep L at height 1 and move R in? Height stays 1! So drop the shorter wall!"
+    },
+    {
+      "beatId": "b12-step-0-8",
+      "startSec": 68.1,
+      "endSec": 72.3,
+      "speaker": "L",
+      "emotion": "happy",
+      "text": "1 is less than 7, so L moves to index 1!"
+    },
+    {
+      "beatId": "b13-step-1-8-record",
+      "startSec": 72.6,
+      "endSec": 79.2,
+      "speaker": "R",
+      "emotion": "excited",
+      "text": "Whoa! Height 8 and 7! Width 7 times 7 equals 49! New max record!"
+    },
+    {
+      "beatId": "b14-step-1-7",
+      "startSec": 79.6,
+      "endSec": 84.3,
+      "speaker": "R",
+      "emotion": "surprised",
+      "text": "7 is shorter, so R moves to 7. Area is just 18."
+    },
+    {
+      "beatId": "b15-step-1-6-tie",
+      "startSec": 84.6,
+      "endSec": 89.8,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "8 versus 8 tie! Area 40. Move either pointer!"
+    },
+    {
+      "beatId": "b16-fast-sweep-1",
+      "startSec": 90.1,
+      "endSec": 93.8,
+      "speaker": "L",
+      "emotion": "happy",
+      "text": "Index 2 gives 24. Index 3 gives 6."
+    },
+    {
+      "beatId": "b17-fast-sweep-meet",
+      "startSec": 94.1,
+      "endSec": 97.8,
+      "speaker": "R",
+      "emotion": "excited",
+      "text": "4 gives 10, 5 gives 4, met at 6! Max is 49!"
+    },
+    {
+      "beatId": "b18-code-init",
+      "startSec": 98.2,
+      "endSec": 103.3,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Ten lines of code: L zero, R last, while L less than R."
+    },
+    {
+      "beatId": "b19-code-area-branch",
+      "startSec": 103.6,
+      "endSec": 109.3,
+      "speaker": "L",
+      "emotion": "confident",
+      "text": "Update best area. Always shift the shorter wall inward."
+    },
+    {
+      "beatId": "b20-outro-complexity",
+      "startSec": 109.6,
+      "endSec": 114.8,
+      "speaker": "R",
+      "emotion": "excited",
+      "text": "O of N time, O of 1 space! Subscribe for more Doodle DSA!"
+    }
+  ]
+}

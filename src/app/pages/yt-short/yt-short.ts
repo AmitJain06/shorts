@@ -32,6 +32,18 @@ interface SelectionRect {
 type ResizeCorner = 'nw' | 'ne' | 'sw' | 'se';
 export type ShortRatioId = '9:16' | '9:14';
 export type ShortTheme = 'paper' | 'dark';
+export type VoiceMode = 'off' | 'en' | 'hi' | 'tts';
+
+const VOICE_TRACKS: Record<'en' | 'hi', { url: string; workspacePath: string }> = {
+  en: {
+    url: '/audio/container-water-en.mp3',
+    workspacePath: 'public/audio/container-water-en.mp3',
+  },
+  hi: {
+    url: '/audio/container-water-hi.mp3',
+    workspacePath: 'public/audio/container-water-hi.mp3',
+  },
+};
 
 declare global {
   interface Window {
@@ -57,6 +69,7 @@ const RECORDER_API = 'http://localhost:4300/api/record';
 })
 export class YtShort implements OnDestroy {
   @ViewChild('shortFrame') private shortFrameRef?: ElementRef<HTMLElement>;
+  @ViewChild('voiceAudioEl') private voiceAudioRef?: ElementRef<HTMLAudioElement>;
 
   protected readonly heights = CONTAINER_HEIGHTS;
   protected readonly acts = STORY_ACTS;
@@ -71,7 +84,12 @@ export class YtShort implements OnDestroy {
   protected readonly isPlaying = signal(true);
   protected readonly loop = signal(true);
   protected readonly playbackSpeed = signal<number>(1);
-  protected readonly voiceEnabled = signal(false);
+  protected readonly voiceMode = signal<VoiceMode>('off');
+  protected readonly voiceEnabled = computed(() => this.voiceMode() !== 'off');
+  protected readonly voiceAudioUrl = computed(() => {
+    const mode = this.voiceMode();
+    return mode === 'en' || mode === 'hi' ? VOICE_TRACKS[mode].url : null;
+  });
   protected readonly showShortsUi = signal(false);
   protected readonly liked = signal(false);
 
@@ -165,10 +183,10 @@ export class YtShort implements OnDestroy {
       this.startLoop();
     }
 
-    // Optional browser Web Speech API live preview narration
+    // Optional browser Web Speech API live preview narration (only when voiceMode === 'tts')
     effect(() => {
       const beat = this.stage().beat;
-      const voice = this.voiceEnabled();
+      const mode = this.voiceMode();
       const playing = this.isPlaying();
       if (
         typeof window === 'undefined' ||
@@ -177,7 +195,7 @@ export class YtShort implements OnDestroy {
       ) {
         return;
       }
-      if (!voice || !playing) {
+      if (mode !== 'tts' || !playing) {
         window.speechSynthesis.cancel();
         this.lastSpokenBeatId = null;
         return;
@@ -189,6 +207,33 @@ export class YtShort implements OnDestroy {
         utter.rate = Math.min(1.45, 1.06 * this.playbackSpeed());
         utter.pitch = 1.02;
         window.speechSynthesis.speak(utter);
+      }
+    });
+
+    // Keep pre-generated EN / HI <audio> track synced with timeline play/pause/speed
+    effect(() => {
+      const mode = this.voiceMode();
+      const playing = this.isPlaying();
+      const speed = this.playbackSpeed();
+      const audio = this.voiceAudioRef?.nativeElement;
+      if (!audio || this.isRecordMode()) return;
+
+      if (mode !== 'en' && mode !== 'hi') {
+        audio.pause();
+        return;
+      }
+
+      audio.playbackRate = speed;
+      const targetSec = this.currentTimeMs() / 1000;
+      if (Math.abs(audio.currentTime - targetSec) > 0.35) {
+        audio.currentTime = targetSec;
+      }
+      if (playing) {
+        audio.play().catch(() => {
+          // Ignore autoplay restriction until user interacts
+        });
+      } else {
+        audio.pause();
       }
     });
   }
@@ -221,8 +266,39 @@ export class YtShort implements OnDestroy {
     this.theme.update((t) => (t === 'paper' ? 'dark' : 'paper'));
   }
 
+  protected setVoiceMode(mode: VoiceMode): void {
+    this.voiceMode.set(mode);
+    if (mode === 'en' || mode === 'hi') {
+      this.audioFilePath.set(VOICE_TRACKS[mode].workspacePath);
+    }
+    this.syncAudioElementTime(this.currentTimeMs() / 1000);
+  }
+
   protected toggleVoice(): void {
-    this.voiceEnabled.update((v) => !v);
+    const order: VoiceMode[] = ['off', 'en', 'hi', 'tts'];
+    const idx = order.indexOf(this.voiceMode());
+    this.setVoiceMode(order[(idx + 1) % order.length]);
+  }
+
+  protected voiceButtonLabel(): string {
+    switch (this.voiceMode()) {
+      case 'en':
+        return 'Voice: EN';
+      case 'hi':
+        return 'Voice: HI';
+      case 'tts':
+        return 'Voice: TTS';
+      default:
+        return 'Voice: Off';
+    }
+  }
+
+  private syncAudioElementTime(sec: number): void {
+    const audio = this.voiceAudioRef?.nativeElement;
+    if (!audio) return;
+    if (Math.abs(audio.currentTime - sec) > 0.15) {
+      audio.currentTime = Math.max(0, Math.min(this.totalDurationSec, sec));
+    }
   }
 
   protected togglePlay(): void {
@@ -241,6 +317,7 @@ export class YtShort implements OnDestroy {
   protected restart(): void {
     this.lastSpokenBeatId = null;
     this.currentTimeMs.set(0);
+    this.syncAudioElementTime(0);
     if (!this.isPlaying()) {
       this.isPlaying.set(true);
       this.startLoop();
@@ -250,6 +327,7 @@ export class YtShort implements OnDestroy {
   protected selectAct(act: StoryActMeta): void {
     this.lastSpokenBeatId = null;
     this.currentTimeMs.set(act.startSec * 1000);
+    this.syncAudioElementTime(act.startSec);
   }
 
   protected scrubToSec(rawSec: string | number): void {
@@ -259,6 +337,7 @@ export class YtShort implements OnDestroy {
     );
     this.lastSpokenBeatId = null;
     this.currentTimeMs.set(Math.round(sec * 1000));
+    this.syncAudioElementTime(sec);
   }
 
   protected setSpeed(spd: number): void {
